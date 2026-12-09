@@ -4,1386 +4,1242 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Java Refresher Flashcard Exam</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
-
   <style>
-    /* Base & Subtle Studio Grid Background */
+    :root {
+      --bg: #f4f6fb;
+      --grid-line: rgba(148, 163, 184, 0.16);
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-soft: #eef2ff;
+      --code-bg: #161b26;
+      --code-bar: #1f2636;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--text);
+      background-color: var(--bg);
       background-image:
-        radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-        radial-gradient(at 85% 85%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
-      color: #0f172a;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
     }
 
-    /* 3D Perspective Stage */
-    .perspective-stage {
-      perspective: 1800px;
-      -webkit-perspective: 1800px;
+    .container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    /* Wrapper for real-time cursor tilt (isolated from flip transform) */
-    .tilt-wrapper {
+    /* Top Header Card */
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #18181b;
+      color: #facc15;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .brand-text p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .header-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topic-pill {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .sound-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .sound-btn:hover {
+      background: #f1f5f9;
+    }
+
+    /* Step Tracker */
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .step-box {
+      height: 30px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #94a3b8;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.25s ease;
+    }
+
+    .step-box.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.32);
+    }
+
+    .step-box.done-ok {
+      background: var(--success-soft);
+      border-color: #86efac;
+      color: var(--success);
+    }
+
+    /* 3D Interactive Flashcard Stage */
+    .scene {
+      perspective: 1600px;
+      width: 100%;
+    }
+
+    .tilt-wrap {
       transform-style: preserve-3d;
-      -webkit-transform-style: preserve-3d;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-    }
-
-    .tilt-wrapper.is-tilting {
-      transition: transform 0.06s linear;
-    }
-
-    /* Main 3D Flipper Container */
-    .flashcard-inner {
+      transition: transform 0.16s ease-out;
+      border-radius: 22px;
       position: relative;
+    }
+
+    .flashcard {
+      display: grid;
       width: 100%;
       transform-style: preserve-3d;
-      -webkit-transform-style: preserve-3d;
-      transition: transform 0.82s cubic-bezier(0.34, 1.42, 0.42, 1);
+      transition: transform 0.76s cubic-bezier(0.22, 1.32, 0.36, 1);
       cursor: pointer;
       user-select: none;
     }
 
-    /* Springy 3D Lift + Flip Keyframes */
-    @keyframes flipToBack {
-      0% {
-        transform: rotateY(0deg) translateZ(0px) scale(1);
-      }
-      42% {
-        transform: rotateY(96deg) translateZ(56px) scale(1.035);
-      }
-      78% {
-        transform: rotateY(185deg) translateZ(18px) scale(1.01);
-      }
-      100% {
-        transform: rotateY(180deg) translateZ(0px) scale(1);
-      }
-    }
-
-    @keyframes flipToFront {
-      0% {
-        transform: rotateY(180deg) translateZ(0px) scale(1);
-      }
-      42% {
-        transform: rotateY(84deg) translateZ(56px) scale(1.035);
-      }
-      78% {
-        transform: rotateY(-5deg) translateZ(18px) scale(1.01);
-      }
-      100% {
-        transform: rotateY(0deg) translateZ(0px) scale(1);
-      }
-    }
-
-    .flashcard-inner.animate-to-back {
-      animation: flipToBack 0.85s cubic-bezier(0.25, 1, 0.35, 1) forwards;
-    }
-
-    .flashcard-inner.animate-to-front {
-      animation: flipToFront 0.85s cubic-bezier(0.25, 1, 0.35, 1) forwards;
-    }
-
-    .flashcard-inner.is-flipped {
+    .flashcard.is-flipped {
       transform: rotateY(180deg);
     }
 
-    /* Front and Back Card Faces */
-    .card-face {
+    .flashcard.pop-lift {
+      animation: cardLift 0.76s cubic-bezier(0.22, 1.32, 0.36, 1);
+    }
+
+    @keyframes cardLift {
+      0% { scale: 1; }
+      45% { scale: 1.03; }
+      100% { scale: 1; }
+    }
+
+    @keyframes shakeBox {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shakeBox 0.38s ease;
+    }
+
+    .face {
+      grid-area: 1 / 1;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 1.5rem;
-      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
       position: relative;
-      box-shadow:
-        0 20px 45px -15px rgba(15, 23, 42, 0.14),
-        0 4px 16px -4px rgba(15, 23, 42, 0.06),
-        0 0 0 1px rgba(15, 23, 42, 0.06);
-    }
-
-    .card-front {
-      background: #ffffff;
-      z-index: 2;
-      transform: rotateY(0deg);
-    }
-
-    .card-back {
-      background: #ffffff;
-      position: absolute;
-      inset: 0;
-      transform: rotateY(180deg);
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 16px;
     }
 
-    /* Dynamic Cursor Radial Glare */
-    .cursor-glare {
+    .face-back {
+      transform: rotateY(180deg);
+    }
+
+    .sheen {
       pointer-events: none;
       position: absolute;
-      inset: 0;
-      border-radius: 1.5rem;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      background: radial-gradient(
-        circle 320px at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        rgba(255, 255, 255, 0.45),
-        rgba(255, 255, 255, 0.1) 45%,
-        transparent 75%
-      );
-      z-index: 25;
-      mix-blend-mode: soft-light;
+      inset: -50%;
+      background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.45) 50%, transparent 58%);
+      transform: translateX(-100%);
+      z-index: 5;
     }
 
-    .tilt-wrapper:hover .cursor-glare {
-      opacity: 1;
-    }
-
-    /* Glossy Specular Sheen Sweep during Flip */
-    .flip-sheen {
-      pointer-events: none;
-      position: absolute;
-      inset: 0;
-      border-radius: 1.5rem;
-      background: linear-gradient(
-        115deg,
-        transparent 20%,
-        rgba(255, 255, 255, 0.55) 48%,
-        rgba(255, 255, 255, 0.8) 50%,
-        rgba(255, 255, 255, 0.2) 54%,
-        transparent 80%
-      );
-      transform: translateX(-140%);
-      z-index: 30;
+    .flashcard.sweep .sheen {
+      animation: sheenSweep 0.72s ease-out forwards;
     }
 
     @keyframes sheenSweep {
-      0% {
-        transform: translateX(-140%);
-      }
-      100% {
-        transform: translateX(140%);
-      }
+      from { transform: translateX(-80%); }
+      to { transform: translateX(80%); }
     }
 
-    .sheen-active {
-      animation: sheenSweep 0.78s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    /* Card Entrance Transition */
-    @keyframes cardSlideIn {
-      0% {
-        opacity: 0;
-        transform: translateX(36px) scale(0.97);
-      }
-      100% {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-      }
+    .card-kicker {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
-    .card-enter {
-      animation: cardSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .card-kicker span {
+      color: var(--primary);
     }
 
-    /* Next Button Reveal Animation */
-    @keyframes slideUpReveal {
-      0% {
-        opacity: 0;
-        transform: translateY(12px) scale(0.96);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    .card-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .reveal-btn {
-      animation: slideUpReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Subtle Shake on Empty Submit */
-    @keyframes gentleShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      50% { transform: translateX(6px); }
-      75% { transform: translateX(-4px); }
-    }
-
-    .shake-input {
-      animation: gentleShake 0.35s ease-in-out;
-    }
-
-    /* Custom Scrollbar for Code Blocks */
-    .code-scroll::-webkit-scrollbar {
-      height: 6px;
-    }
-    .code-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.4);
+    .count-pill {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
       border-radius: 999px;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
     }
-    .code-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 999px;
+
+    .flip-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
     }
+
+    .flip-icon-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .question-prompt {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Dark Editor Window */
+    .editor-window {
+      background: var(--code-bg);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #263044;
+      cursor: text;
+      user-select: text;
+    }
+
+    .editor-bar {
+      background: var(--code-bar);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .editor-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .traffic-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .traffic-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .traffic-dots span:nth-child(1) { background: #ef4444; }
+    .traffic-dots span:nth-child(2) { background: #f59e0b; }
+    .traffic-dots span:nth-child(3) { background: #22c55e; }
+
+    .filename {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .dblclick-note {
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+
+    .code-body {
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 16px;
+      white-space: pre;
+    }
+
+    .line-num {
+      color: #475569;
+      text-align: right;
+      min-width: 18px;
+      user-select: none;
+    }
+
+    .tok-kw { color: #c084fc; font-weight: 600; }
+    .tok-type { color: #38bdf8; }
+    .tok-str { color: #4ade80; }
+    .tok-num { color: #fbbf24; }
+
+    .hint-strip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: #334155;
+    }
+
+    /* Gated Input Box */
+    .answer-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: default;
+    }
+
+    .answer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .answer-header span {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #0f172a;
+      color: #4ade80;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+    }
+
+    textarea.input-error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+    }
+
+    textarea.input-ok {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+
+    .inline-feedback {
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 9px;
+      display: none;
+    }
+
+    .inline-feedback.show-err {
+      display: block;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .inline-feedback.show-ok {
+      display: block;
+      background: var(--success-soft);
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 160px;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s, transform 0.1s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-next {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-next:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-next:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Back Face */
+    .result-alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .result-alert.unanswered {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #c7d2fe;
+    }
+
+    .result-alert.correct {
+      background: var(--success-soft);
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .result-alert.wrong {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .diff-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .console-card {
+      background: var(--code-bg);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #f8fafc;
+    }
+
+    .console-card h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .console-card pre {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+
+    .explanation-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .summary-score {
+      font-family: var(--mono);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .summary-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .status-solid { color: var(--success); white-space: nowrap; }
+    .status-review { color: var(--warn); white-space: nowrap; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-100 selection:text-indigo-900">
-
-  <!-- Top Progress & Controls Header -->
-  <header class="w-full max-w-3xl mx-auto px-4 pt-5 pb-3 sm:pt-7">
-    <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl px-4 py-3.5 sm:px-6 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand & Title -->
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center shadow-sm font-mono font-bold text-sm">
-            &lt;/&gt;
-          </div>
-          <div>
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-tight">
-              JAVA REFRESHER EXAM
-            </h1>
-            <p id="header-progress-text" class="text-xs font-medium text-slate-500">
-              Card 1 of 7 &bull; Diagnostic Check
-            </p>
+<body>
+  <div class="container">
+    <header class="header-card">
+      <div class="header-top">
+        <div class="brand">
+          <div class="logo-badge">&lt;/&gt;</div>
+          <div class="brand-text">
+            <h1>JAVA REFRESHER EXAM</h1>
+            <p id="headerSub">Card 1 of 7 • Right answer unlocks next card</p>
           </div>
         </div>
-
-        <!-- Topic Badge & Sound Toggle -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <span id="header-topic-badge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
-            Operators &amp; Division
-          </span>
-
-          <button
-            id="sound-toggle-btn"
-            type="button"
-            aria-label="Toggle sound effects"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200/70 transition-colors cursor-pointer"
-          >
-            <span id="sound-icon">🔊</span>
-            <span id="sound-label">Sound On</span>
-          </button>
+        <div class="header-pills">
+          <span class="topic-pill" id="headerTopic">Operators &amp; Division</span>
+          <button class="sound-btn" id="soundToggle">🔊 Sound On</button>
         </div>
       </div>
+      <div class="steps-row" id="stepsRow"></div>
+    </header>
 
-      <!-- 7-Step Progress Indicators -->
-      <div id="step-indicators" class="mt-3.5 pt-3 border-t border-slate-100 grid grid-cols-7 gap-1.5 sm:gap-2.5" aria-label="Exam progress steps">
-        <!-- Populated dynamically by JS -->
+    <div class="scene" id="scene">
+      <div class="tilt-wrap" id="tiltWrap">
+        <div class="flashcard" id="flashcard">
+          <div class="sheen"></div>
+
+          <!-- FRONT -->
+          <div class="face face-front">
+            <div class="card-header">
+              <div class="card-kicker" id="cardKicker">CARD 1 OF 7 • <span>OPERATORS &amp; DIVISION</span></div>
+              <div class="card-badge-group">
+                <span class="count-pill" id="countPill">01 / 07</span>
+                <button class="flip-icon-btn" id="frontFlipBtn" title="Flip card">↻</button>
+              </div>
+            </div>
+
+            <div class="question-prompt">Predict the exact console output of this Java code:</div>
+
+            <div class="editor-window">
+              <div class="editor-bar">
+                <div class="editor-left">
+                  <div class="traffic-dots"><span></span><span></span><span></span></div>
+                  <span class="filename">Main.java</span>
+                </div>
+                <span class="dblclick-note">Double-click card to flip ↻</span>
+              </div>
+              <div class="code-body" id="codeBody"></div>
+            </div>
+
+            <div class="hint-strip" id="hintStrip"></div>
+
+            <div class="answer-box" id="answerBox">
+              <div class="answer-header">
+                <label for="predictionInput">Your Console Output Prediction</label>
+                <span>Press Ctrl + Enter to check</span>
+              </div>
+              <textarea id="predictionInput" placeholder="Type exact console output here..."></textarea>
+              <div class="inline-feedback" id="inlineFeedback"></div>
+              <div class="btn-group">
+                <button class="btn btn-primary" id="checkBtn">Check Output</button>
+                <button class="btn btn-next" id="nextFrontBtn" disabled>🔒 Next Flashcard →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BACK -->
+          <div class="face face-back">
+            <div class="card-header">
+              <div class="card-kicker" id="backKicker">SOLUTION • <span>OPERATORS &amp; DIVISION</span></div>
+              <div class="card-badge-group">
+                <span class="count-pill" id="backCountPill">01 / 07</span>
+                <button class="flip-icon-btn" id="backFlipBtn" title="Flip back to code">↺</button>
+              </div>
+            </div>
+
+            <div class="result-alert unanswered" id="resultAlert">
+              Enter the right console output on the front to unlock the next card!
+            </div>
+
+            <div class="diff-grid">
+              <div class="console-card">
+                <h4>Your Last Prediction</h4>
+                <pre id="yourOutPre">(Not submitted yet)</pre>
+              </div>
+              <div class="console-card">
+                <h4 id="rightBoxTitle">Status</h4>
+                <pre id="expectedOutPre">🔒 Solve on front to reveal</pre>
+              </div>
+            </div>
+
+            <div class="explanation-box" id="explanationBox"></div>
+
+            <div class="btn-group">
+              <button class="btn btn-primary" id="flipToCodeBtn">↺ Flip Back to Code</button>
+              <button class="btn btn-next" id="nextBackBtn" disabled>🔒 Next Flashcard →</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  </header>
 
-  <!-- Main Interactive Stage -->
-  <main class="w-full max-w-3xl mx-auto px-4 py-2 sm:py-4 flex-1 flex flex-col justify-center">
-
-    <!-- Flashcard + Input Exam View -->
-    <section id="exam-stage" class="w-full space-y-5">
-
-      <!-- 3D Flashcard Container -->
-      <div class="perspective-stage w-full">
-        <div id="tilt-wrapper" class="tilt-wrapper w-full">
-          <div id="flashcard-inner" class="flashcard-inner" role="region" aria-label="Interactive Java Flashcard">
-
-            <!-- Glossy Specular Sheen Overlay -->
-            <div id="flip-sheen" class="flip-sheen"></div>
-            <!-- Interactive Cursor Radial Glare -->
-            <div class="cursor-glare"></div>
-
-            <!-- ==================== FRONT FACE ==================== -->
-            <div id="card-front" class="card-face card-front p-5 sm:p-7">
-              <!-- Card Top Header Row -->
-              <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-slate-100">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span id="front-card-subtitle" class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      CARD 1 OF 7 &bull; OPERATORS &amp; DIVISION
-                    </span>
-                  </div>
-                  <p class="mt-1.5 text-sm sm:text-base font-semibold text-slate-800">
-                    Predict the exact console output of this Java code:
-                  </p>
-                </div>
-
-                <!-- Right Controls: Card Pill + Flip Accessibility Button -->
-                <div class="flex items-center gap-2">
-                  <span id="front-number-pill" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-                    01 / 07
-                  </span>
-                  <button
-                    type="button"
-                    data-flip-trigger
-                    title="Flip flashcard (or double-click anywhere on card)"
-                    class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-                    aria-label="Flip card to back"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <!-- macOS Dark-Mode Code Editor Window -->
-              <div class="mt-4 rounded-2xl bg-[#1e2430] shadow-inner border border-slate-800 overflow-hidden">
-                <!-- Editor Window Bar -->
-                <div class="flex items-center justify-between px-4 py-2.5 bg-[#161b24] border-b border-slate-800/90">
-                  <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-[#ff5f56] inline-block"></span>
-                    <span class="w-3 h-3 rounded-full bg-[#ffbd2e] inline-block"></span>
-                    <span class="w-3 h-3 rounded-full bg-[#27c93f] inline-block"></span>
-                    <span class="ml-2 px-2.5 py-0.5 rounded-md bg-[#252c3b] text-slate-200 font-mono text-xs font-medium border border-slate-700/60">
-                      Main.java
-                    </span>
-                  </div>
-                  <span class="text-[11px] font-medium text-slate-400 bg-slate-800/80 px-2.5 py-0.5 rounded-full">
-                    Double-click card to flip &#8635;
-                  </span>
-                </div>
-
-                <!-- Syntax-Highlighted Java Code with Line Numbers -->
-                <div class="p-4 sm:p-5 overflow-x-auto code-scroll">
-                  <pre class="font-mono text-xs sm:text-sm leading-relaxed text-slate-100 m-0"><code id="code-display"></code></pre>
-                </div>
-              </div>
-
-              <!-- Toggleable Hint Drawer -->
-              <div class="mt-4">
-                <div class="flex items-center justify-between gap-2">
-                  <button
-                    id="hint-toggle-btn"
-                    type="button"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100/80 text-amber-800 border border-amber-200/80 transition-colors cursor-pointer"
-                  >
-                    <span>Show Hint &#128161;</span>
-                    <svg id="hint-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
-
-                  <span class="text-[11px] text-slate-400 font-medium hidden sm:inline">
-                    Tip: Double-click card anytime to peek at back
-                  </span>
-                </div>
-
-                <div id="hint-drawer" class="hidden mt-2.5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs sm:text-sm text-amber-950 leading-relaxed">
-                  <span class="font-bold">Trace carefully:</span> <span id="hint-text"></span>
-                </div>
-              </div>
-            </div>
-
-            <!-- ==================== BACK FACE ==================== -->
-            <div id="card-back" class="card-face card-back p-5 sm:p-7">
-              <div>
-                <!-- Back Header -->
-                <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
-                  <div class="flex items-center gap-2">
-                    <span id="back-number-pill" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      01 / 07 &bull; SOLUTION
-                    </span>
-                    <span id="back-topic-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      OPERATORS &amp; DIVISION
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    data-flip-trigger
-                    title="Flip back to code"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <span>Flip Back</span>
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                  </button>
-                </div>
-
-                <!-- Live Comparison Banner -->
-                <div id="comparison-banner" class="mt-4 p-3.5 rounded-2xl border text-xs sm:text-sm flex items-start gap-3">
-                  <!-- Populated dynamically -->
-                </div>
-
-                <!-- Expected Console Output Terminal Box -->
-                <div class="mt-4">
-                  <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Expected Console Output
-                    </span>
-                    <span class="text-[11px] font-mono text-slate-400">stdout</span>
-                  </div>
-                  <div class="rounded-2xl bg-[#111622] border border-slate-800 p-4 font-mono text-sm sm:text-base text-emerald-400 shadow-inner">
-                    <pre id="expected-output-display" class="m-0 whitespace-pre leading-relaxed"></pre>
-                  </div>
-                </div>
-
-                <!-- Why This Happens Concept Box -->
-                <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 mb-1">
-                    Why This Happens
-                  </h3>
-                  <p id="explanation-display" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
-                </div>
-              </div>
-
-              <!-- Back Footer Cue -->
-              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-medium">
-                <span>Double-click card to flip back to code &#8635;</span>
-                <span id="back-lock-note">Submit answer below to advance</span>
-              </div>
-            </div>
-
-          </div>
-        </div>
+    <section class="summary-card hidden" id="summaryCard">
+      <div>
+        <span class="topic-pill">All 7 Cards Solved</span>
+        <h2 style="margin-top: 10px; font-size: 1.3rem;">Tutor Diagnostic Summary</h2>
+        <div class="summary-score" id="summaryScore">0 / 7 First-Try</div>
       </div>
-
-      <!-- Terminal-Style Answer Submission & Gated Progression Bar -->
-      <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <label for="answer-input" class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-            Your Predicted Output
-          </label>
-          <span class="text-[11px] font-mono text-slate-400">
-            Ctrl+Enter / Cmd+Enter to submit
-          </span>
-        </div>
-
-        <textarea
-          id="answer-input"
-          rows="3"
-          spellcheck="false"
-          autocomplete="off"
-          placeholder="Type exact console output here... (use Enter for new lines)"
-          class="w-full rounded-xl bg-slate-900 text-emerald-300 placeholder-slate-500 font-mono text-sm p-3.5 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-y"
-        ></textarea>
-
-        <!-- Action Row: Submit + Lock Status + Next Button -->
-        <div class="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <button
-              id="submit-answer-btn"
-              type="button"
-              class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition-all cursor-pointer"
-            >
-              Submit Answer
-            </button>
-
-            <span id="lock-indicator" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200/70">
-              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-              <span>Answer this card to unlock the next flashcard</span>
-            </span>
-          </div>
-
-          <!-- Gated Next / Finish Button (Hidden until answered) -->
-          <div id="next-action-container" class="hidden">
-            <button
-              id="next-card-btn"
-              type="button"
-              class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm shadow-emerald-200 transition-all cursor-pointer flex items-center justify-center gap-2"
-            >
-              <span id="next-btn-label">Next Flashcard &rarr;</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
+      <div class="summary-rows" id="summaryRows"></div>
+      <button class="btn btn-primary" id="restartBtn">↻ Restart Flashcard Exam</button>
     </section>
-
-    <!-- Final Tutor Diagnostic Summary View (Hidden until Card 7 completed) -->
-    <section id="summary-stage" class="hidden w-full card-enter">
-      <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-lg">
-        <!-- Summary Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
-          <div>
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200/70">
-              Exam Complete
-            </span>
-            <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Tutor Diagnostic Summary
-            </h2>
-            <p id="summary-subtitle" class="mt-1 text-sm text-slate-500">
-              Topic-by-topic breakdown of her Java recall after the break.
-            </p>
-          </div>
-
-          <!-- Total Score Badge -->
-          <div class="flex items-center gap-4 bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-md self-start sm:self-auto">
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Score</div>
-              <div id="summary-score-value" class="text-3xl font-extrabold font-mono text-emerald-400">
-                0 / 7
-              </div>
-            </div>
-            <div id="summary-score-emoji" class="text-3xl">&#127919;</div>
-          </div>
-        </div>
-
-        <!-- Topic-by-Topic Breakdown List -->
-        <div id="summary-cards-list" class="mt-6 space-y-4">
-          <!-- Populated dynamically -->
-        </div>
-
-        <!-- Retake Exam Footer -->
-        <div class="mt-8 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p class="text-xs text-slate-500">
-            Want to practice again? Retaking resets all 7 cards and locks.
-          </p>
-          <button
-            id="retake-exam-btn"
-            type="button"
-            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition-all cursor-pointer"
-          >
-            &#8634; Retake Exam
-          </button>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Subtle Footer -->
-  <footer class="w-full max-w-3xl mx-auto px-4 py-4 text-center text-xs text-slate-400">
-    Java Pre-OOP &amp; Inheritance Refresher &bull; Double-click any card to flip in 3D
-  </footer>
+  </div>
 
   <script>
-    // =========================================================================
-    // 1. FLASHCARD DATA (ALL 7 EXACT JAVA SNIPPETS)
-    // =========================================================================
-    const FLASHCARDS = [
+    const DECK = [
       {
-        id: 1,
-        numLabel: '01 / 07',
-        topic: 'Operators & Division',
-        pillClasses: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-        code: `public class Main {
-    public static void main(String[] args) {
-        int a = 7;
-        int b = 2;
-        System.out.println(a / b);
-        System.out.println(a % b);
-        System.out.println(a + b * 3);
-    }
-}`,
-        hint: 'Watch out for integer division and operator precedence! What is printed on each line?',
-        expectedOutput: `3\n1\n13`,
-        explanation: '7 / 2 uses integer division (truncating .5 to 3). 7 % 2 gives the remainder (1). Multiplication runs before addition: 7 + (2 * 3) = 13.'
+        shortTitle: "Operators & Division",
+        code: [
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int a = 7;",
+          "        int b = 2;",
+          "        System.out.println(a / b);",
+          "        System.out.println(a % b);",
+          "        System.out.println(a + b * 3);",
+          "    }",
+          "}"
+        ].join("\n"),
+        hint: "💡 Hint: Both a and b are integers (int), and * runs before +.",
+        expected: "3\n1\n13",
+        diagnose(ans) {
+          if (ans.includes("3.5")) return "❌ Line 1 check: a and b are both int, so 7 / 2 drops the decimal (.5)!";
+          if (ans.includes("27")) return "❌ Line 3 check: Multiplication (*) runs before addition (+) in Java!";
+          return "❌ Not quite — trace all 3 println statements line by line.";
+        },
+        explanation: "<strong>Why:</strong> <code>7 / 2</code> performs integer division and drops the decimal (<code>3</code>). <code>7 % 2</code> returns the remainder (<code>1</code>). Multiplication runs before addition: <code>7 + (2 * 3) = 13</code>."
       },
       {
-        id: 2,
-        numLabel: '02 / 07',
-        topic: 'Conditionals & Logic',
-        pillClasses: 'bg-teal-50 text-teal-700 border-teal-200/80',
-        code: `public class Main {
-    public static void main(String[] args) {
-        int score = 75;
-        if (score >= 90) {
-            System.out.println("A");
-        } else if (score >= 70 && score < 80) {
-            System.out.println("B");
-        } else {
-            System.out.println("C");
-        }
-    }
-}`,
-        hint: 'Look closely at the condition and logical && operator. Which block executes?',
-        expectedOutput: `B`,
-        explanation: '75 >= 90 is false, so Java evaluates 75 >= 70 && 75 < 80. Both conditions are true, so "B" prints and the remaining else block is skipped.'
+        shortTitle: "Conditionals & Logic",
+        code: [
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int score = 75;",
+          "        if (score >= 90) {",
+          "            System.out.println(\"A\");",
+          "        } else if (score >= 70 && score < 80) {",
+          "            System.out.println(\"B\");",
+          "        } else {",
+          "            System.out.println(\"C\");",
+          "        }",
+          "    }",
+          "}"
+        ].join("\n"),
+        hint: "💡 Hint: && (AND) requires both conditions to be true.",
+        expected: "B",
+        diagnose() {
+          return "❌ Not quite — plug score = 75 into each if / else if condition from top to bottom.";
+        },
+        explanation: "<strong>Why:</strong> <code>75 >= 90</code> is false, so execution moves to <code>else if</code>. Both <code>75 >= 70</code> and <code>75 < 80</code> are true, so it prints <code>B</code> and skips the <code>else</code> block."
       },
       {
-        id: 3,
-        numLabel: '03 / 07',
-        topic: 'Loops & continue',
-        pillClasses: 'bg-purple-50 text-purple-700 border-purple-200/80',
-        code: `public class Main {
-    public static void main(String[] args) {
-        for (int i = 1; i <= 5; i++) {
-            if (i == 3) {
-                continue;
-            }
-            System.out.print(i + " ");
-        }
-    }
-}`,
-        hint: 'What does "continue" do inside a loop? Note the space in System.out.print!',
-        expectedOutput: `1 2 4 5`,
-        explanation: 'continue skips only the current iteration when i == 3 (unlike break, which exits the loop). Because print is used instead of println, numbers stay on one line separated by spaces.'
+        shortTitle: "Loops & Continue",
+        code: [
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        for (int i = 1; i <= 5; i++) {",
+          "            if (i == 3) {",
+          "                continue;",
+          "            }",
+          "            System.out.print(i + \" \");",
+          "        }",
+          "    }",
+          "}"
+        ].join("\n"),
+        hint: "💡 Hint: continue skips only the current iteration—unlike break.",
+        expected: "1 2 4 5",
+        diagnose(ans) {
+          if (ans.trim() === "1 2") return "❌ Care! continue only skips i == 3 and keeps looping—it doesn't stop the loop like break.";
+          if (ans.includes("3")) return "❌ Check i == 3: continue skips the print statement on that turn!";
+          return "❌ Not quite — note System.out.print prints on one line with spaces between numbers.";
+        },
+        explanation: "<strong>Why:</strong> When <code>i == 3</code>, <code>continue</code> skips printing <code>3</code> and jumps straight to <code>i++</code>, then prints <code>4</code> and <code>5</code> on the same line."
       },
       {
-        id: 4,
-        numLabel: '04 / 07',
-        topic: 'Methods & Return Values',
-        pillClasses: 'bg-amber-50 text-amber-800 border-amber-200/80',
-        code: `public class Main {
-    static int addBonus(int x) {
-        return x + 10;
-    }
-
-    public static void main(String[] args) {
-        int num = 5;
-        int result = addBonus(num);
-        System.out.println(num);
-        System.out.println(result);
-    }
-}`,
-        hint: 'Does calling addBonus(num) change the value of num itself? What prints first?',
-        expectedOutput: `5\n15`,
-        explanation: 'Java passes primitive variables by value (sending a copy of 5 into x). The original num remains 5, while result captures the returned 15.'
+        shortTitle: "Methods & Return Values",
+        code: [
+          "public class Main {",
+          "    static int addBonus(int x) {",
+          "        return x + 10;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        int num = 5;",
+          "        int result = addBonus(num);",
+          "        System.out.println(num);",
+          "        System.out.println(result);",
+          "    }",
+          "}"
+        ].join("\n"),
+        hint: "💡 Hint: Java passes primitive variables like int by value (a copy).",
+        expected: "5\n15",
+        diagnose(ans) {
+          if (ans.startsWith("15")) return "❌ Check line 9: addBonus(num) receives a copy of 5, so num itself stays unchanged!";
+          return "❌ Not quite — trace what num holds vs. what result holds on separate lines.";
+        },
+        explanation: "<strong>Why:</strong> <code>addBonus(num)</code> receives a copy of <code>5</code> and returns <code>15</code> into <code>result</code>. The original <code>num</code> variable remains <code>5</code>."
       },
       {
-        id: 5,
-        numLabel: '05 / 07',
-        topic: 'Arrays & Strings',
-        pillClasses: 'bg-rose-50 text-rose-700 border-rose-200/80',
-        code: `public class Main {
-    public static void main(String[] args) {
-        int[] nums = {10, 20, 30, 40};
-        String word = "Java";
-        System.out.println(nums[2]);
-        System.out.println(nums.length);
-        System.out.println(word.charAt(1));
-    }
-}`,
-        hint: 'Remember 0-based indexing! Watch out for nums[2], length vs length(), and charAt(1).',
-        expectedOutput: `30\n4\na`,
-        explanation: 'Java uses 0-based indexing: nums[2] is the 3rd element (30), nums.length is the total element count (4), and word.charAt(1) is the 2nd character (\'a\').'
+        shortTitle: "Arrays & Strings",
+        code: [
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[] nums = {10, 20, 30, 40};",
+          "        String word = \"Java\";",
+          "        System.out.println(nums[2]);",
+          "        System.out.println(nums.length);",
+          "        System.out.println(word.charAt(1));",
+          "    }",
+          "}"
+        ].join("\n"),
+        hint: "💡 Hint: Both array indices and String character indices start at 0.",
+        expected: "30\n4\na",
+        diagnose(ans) {
+          if (ans.includes("20") || ans.includes("J")) return "❌ Remember 0-based indexing: index 0 is the first element/character!";
+          return "❌ Not quite — check all 3 println outputs on separate lines.";
+        },
+        explanation: "<strong>Why:</strong> Index <code>2</code> in <code>{10, 20, 30, 40}</code> is <code>30</code>. The array length is <code>4</code>. Index <code>1</code> of <code>\"Java\"</code> is <code>'a'</code>."
       },
       {
-        id: 6,
-        numLabel: '06 / 07',
-        topic: 'Classes & Constructors',
-        pillClasses: 'bg-sky-50 text-sky-700 border-sky-200/80',
-        code: `class Box {
-    int size;
-    Box(int size) {
-        this.size = size;
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        Box b1 = new Box(5);
-        Box b2 = new Box(10);
-        System.out.println(b1.size + b2.size);
-    }
-}`,
-        hint: 'How does the constructor initialize size using "this.size"? What is b1.size + b2.size?',
-        expectedOutput: `15`,
-        explanation: 'this.size = size assigns each constructor argument to that object\'s own instance field (b1.size = 5 and b2.size = 10), so 5 + 10 = 15.'
+        shortTitle: "Classes & Constructors",
+        code: [
+          "class Box {",
+          "    int size;",
+          "    Box(int size) {",
+          "        this.size = size;",
+          "    }",
+          "}",
+          "",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Box b1 = new Box(5);",
+          "        Box b2 = new Box(10);",
+          "        System.out.println(b1.size + b2.size);",
+          "    }",
+          "}"
+        ].join("\n"),
+        hint: "💡 Hint: Each object created with new stores its own copy of size.",
+        expected: "15",
+        diagnose() {
+          return "❌ Not quite — b1 has size 5 and b2 has size 10. What does b1.size + b2.size print?";
+        },
+        explanation: "<strong>Why:</strong> <code>this.size = size</code> sets each object's own field, so <code>b1.size</code> is <code>5</code> and <code>b2.size</code> is <code>10</code> (<code>5 + 10 = 15</code>)."
       },
       {
-        id: 7,
-        numLabel: '07 / 07',
-        topic: 'Basic Inheritance',
-        pillClasses: 'bg-orange-50 text-orange-700 border-orange-200/80',
-        code: `class Device {
-    String brand = "Generic";
-    void powerOn() {
-        System.out.println("Device starting...");
-    }
-}
-
-class Phone extends Device {
-    void call() {
-        System.out.println("Calling from " + brand);
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-        Phone p = new Phone();
-        p.powerOn();
-        p.call();
-    }
-}`,
-        hint: 'What does Phone inherit from Device? Trace method calls and inherited variables!',
-        expectedOutput: `Device starting...\nCalling from Generic`,
-        explanation: 'Because Phone extends Device, a Phone instance inherits both the powerOn() method and the brand variable ("Generic") from its parent class.'
+        shortTitle: "Basic Inheritance",
+        code: [
+          "class Device {",
+          "    String brand = \"Generic\";",
+          "    void powerOn() {",
+          "        System.out.println(\"Device starting...\");",
+          "    }",
+          "}",
+          "",
+          "class Phone extends Device {",
+          "    void call() {",
+          "        System.out.println(\"Calling from \" + brand);",
+          "    }",
+          "}",
+          "",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Phone p = new Phone();",
+          "        p.powerOn();",
+          "        p.call();",
+          "    }",
+          "}"
+        ].join("\n"),
+        hint: "💡 Hint: extends lets Phone inherit non-private fields and methods from Device.",
+        expected: "Device starting...\nCalling from Generic",
+        diagnose() {
+          return "❌ Not quite — check the exact spelling, punctuation (...), and capitalization of both lines!";
+        },
+        explanation: "<strong>Why:</strong> Because <code>Phone extends Device</code>, <code>p</code> inherits both <code>powerOn()</code> and the <code>brand</code> variable (<code>\"Generic\"</code>) from <code>Device</code>."
       }
     ];
 
-    // =========================================================================
-    // 2. WEB AUDIO SYNTHESIZER (NO EXTERNAL AUDIO URLS)
-    // =========================================================================
-    class SoundEffects {
-      constructor() {
-        this.enabled = true;
-        this.ctx = null;
-      }
+    let currentIndex = 0;
+    let soundEnabled = true;
+    const state = DECK.map(() => ({
+      solved: false,
+      attempts: 0,
+      lastAnswer: "",
+      lastFeedback: ""
+    }));
 
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            this.ctx = new AudioCtx();
-          }
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-
-      // Tactile card flip whoosh
-      playFlip() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
-        osc.frequency.exponentialRampToValueAtTime(240, now + 0.26);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.09, now + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.28);
-      }
-
-      // Pleasant ascending chime for correct output
-      playCorrect() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
-        notes.forEach((freq, idx) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
-
-          gain.gain.setValueAtTime(0.001, now + idx * 0.075);
-          gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.075 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.32);
-
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + idx * 0.075);
-          osc.stop(now + idx * 0.075 + 0.34);
-        });
-      }
-
-      // Gentle soft tone for a miss
-      playMiss() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.linearRampToValueAtTime(250, now + 0.25);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.08, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.3);
-      }
-
-      // Subtle card slide transition
-      playSlide() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(360, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.17);
-      }
-    }
-
-    const sfx = new SoundEffects();
-
-    // =========================================================================
-    // 3. APPLICATION STATE
-    // =========================================================================
-    const state = {
-      currentIndex: 0,
-      isFlipped: false,
-      hintOpen: false,
-      // Stores user attempts per card index: { submitted: boolean, userRaw: string, isCorrect: boolean }
-      results: FLASHCARDS.map(() => ({
-        submitted: false,
-        userRaw: '',
-        isCorrect: false
-      }))
-    };
-
-    // =========================================================================
-    // 4. DOM REFERENCES
-    // =========================================================================
-    const elHeaderProgress = document.getElementById('header-progress-text');
-    const elHeaderTopic = document.getElementById('header-topic-badge');
-    const elStepIndicators = document.getElementById('step-indicators');
-    const elSoundToggleBtn = document.getElementById('sound-toggle-btn');
-    const elSoundIcon = document.getElementById('sound-icon');
-    const elSoundLabel = document.getElementById('sound-label');
-
-    const elExamStage = document.getElementById('exam-stage');
-    const elSummaryStage = document.getElementById('summary-stage');
-
-    const elTiltWrapper = document.getElementById('tilt-wrapper');
-    const elFlashcardInner = document.getElementById('flashcard-inner');
-    const elFlipSheen = document.getElementById('flip-sheen');
-
-    const elFrontSubtitle = document.getElementById('front-card-subtitle');
-    const elFrontNumberPill = document.getElementById('front-number-pill');
-    const elCodeDisplay = document.getElementById('code-display');
-    const elHintToggleBtn = document.getElementById('hint-toggle-btn');
-    const elHintChevron = document.getElementById('hint-chevron');
-    const elHintDrawer = document.getElementById('hint-drawer');
-    const elHintText = document.getElementById('hint-text');
-
-    const elBackNumberPill = document.getElementById('back-number-pill');
-    const elBackTopicLabel = document.getElementById('back-topic-label');
-    const elComparisonBanner = document.getElementById('comparison-banner');
-    const elExpectedOutput = document.getElementById('expected-output-display');
-    const elExplanation = document.getElementById('explanation-display');
-    const elBackLockNote = document.getElementById('back-lock-note');
-
-    const elAnswerInput = document.getElementById('answer-input');
-    const elSubmitBtn = document.getElementById('submit-answer-btn');
-    const elLockIndicator = document.getElementById('lock-indicator');
-    const elNextContainer = document.getElementById('next-action-container');
-    const elNextBtn = document.getElementById('next-card-btn');
-    const elNextBtnLabel = document.getElementById('next-btn-label');
-
-    // =========================================================================
-    // 5. JAVA SYNTAX HIGHLIGHTER WITH LINE NUMBERS
-    // =========================================================================
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
+    const flashcard = document.getElementById("flashcard");
+    const tiltWrap = document.getElementById("tiltWrap");
+    const predictionInput = document.getElementById("predictionInput");
+    const inlineFeedback = document.getElementById("inlineFeedback");
+    const answerBox = document.getElementById("answerBox");
+    const nextFrontBtn = document.getElementById("nextFrontBtn");
+    const nextBackBtn = document.getElementById("nextBackBtn");
 
     function highlightJavaLine(line) {
-      // Tokenize strings first so keywords inside strings aren't highlighted
-      const parts = line.split(/(".*?")/g);
-      return parts.map((part) => {
-        if (part.startsWith('"') && part.endsWith('"')) {
-          return `<span class="text-emerald-300">${escapeHtml(part)}</span>`;
+      const tokenPattern = /("(?:\\.|[^"\\])*")|\b(public|class|static|void|int|if|else|for|continue|return|new|this|extends)\b|\b(String|System|Main|Box|Device|Phone)\b|\b(\d+)\b|([&<>"])|([^"&<>\w]+|\w+)/g;
+      return line.replace(tokenPattern, (_, str, kw, type, num, specialChar, plain) => {
+        if (str) {
+          const safeStr = str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          return `<span class="tok-str">${safeStr}</span>`;
         }
-        let escaped = escapeHtml(part);
-
-        // Keywords
-        escaped = escaped.replace(
-          /\b(public|class|static|void|if|else|for|while|return|continue|break|new|extends|this)\b/g,
-          '<span class="text-purple-400 font-semibold">$1</span>'
-        );
-
-        // Types & Built-in Classes
-        escaped = escaped.replace(
-          /\b(int|double|float|boolean|char|long|String|System|Main|Box|Device|Phone)\b/g,
-          '<span class="text-amber-300">$1</span>'
-        );
-
-        // Method calls before '('
-        escaped = escaped.replace(
-          /\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\s*\()/g,
-          '<span class="text-sky-300">$1</span>'
-        );
-
-        // Numbers
-        escaped = escaped.replace(
-          /\b(\d+)\b/g,
-          '<span class="text-orange-300">$1</span>'
-        );
-
-        return escaped;
-      }).join('');
+        if (kw) return `<span class="tok-kw">${kw}</span>`;
+        if (type) return `<span class="tok-type">${type}</span>`;
+        if (num) return `<span class="tok-num">${num}</span>`;
+        if (specialChar) {
+          if (specialChar === "&") return "&amp;";
+          if (specialChar === "<") return "&lt;";
+          if (specialChar === ">") return "&gt;";
+          return "&quot;";
+        }
+        return plain;
+      });
     }
 
-    function renderHighlightedCode(codeStr) {
-      const lines = codeStr.split('\n');
-      return lines
+    function renderCodeBlock(rawCode) {
+      const codeBody = document.getElementById("codeBody");
+      codeBody.innerHTML = rawCode
+        .split("\n")
         .map((line, idx) => {
-          const lineNum = String(idx + 1).padStart(2, ' ');
           const highlighted = highlightJavaLine(line);
-          return `<div class="flex"><span class="select-none text-slate-500 w-7 shrink-0 text-right pr-3">${lineNum}</span><span class="flex-1">${highlighted || ' '}</span></div>`;
+          return `<div class="code-line"><span class="line-num">${idx + 1}</span><span>${highlighted || " "}</span></div>`;
         })
-        .join('');
+        .join("");
     }
 
-    // =========================================================================
-    // 6. OUTPUT NORMALIZATION & COMPARISON
-    // =========================================================================
-    function normalizeConsoleOutput(raw) {
-      // Normalize CRLF -> LF, trim trailing spaces on each line, and trim trailing blank lines
-      const lines = raw.replace(/\r\n/g, '\n').split('\n').map((l) => l.replace(/\s+$/, ''));
-      while (lines.length > 0 && lines[lines.length - 1] === '') {
-        lines.pop();
-      }
-      while (lines.length > 0 && lines[0] === '') {
-        lines.shift();
-      }
-      return lines.join('\n');
-    }
-
-    // =========================================================================
-    // 7. RENDER PROGRESS STEPS & CURRENT FLASHCARD
-    // =========================================================================
-    function renderStepIndicators() {
-      elStepIndicators.innerHTML = FLASHCARDS.map((card, idx) => {
-        const res = state.results[idx];
-        const isCurrent = idx === state.currentIndex && !elSummaryStage.classList.contains('hidden') === false;
-
-        if (res.submitted) {
-          if (res.isCorrect) {
-            return `
-              <div class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold" title="Card ${idx + 1}: Mastered">
-                <span>${idx + 1}</span>
-                <span>&#10003;</span>
-              </div>
-            `;
-          } else {
-            return `
-              <div class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold" title="Card ${idx + 1}: Needs Refresh">
-                <span>${idx + 1}</span>
-                <span>!</span>
-              </div>
-            `;
-          }
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        if (type === "error") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(175, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(135, ctx.currentTime + 0.16);
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.18);
+        } else {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(260, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(540, ctx.currentTime + 0.13);
+          gain.gain.setValueAtTime(0.07, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.15);
         }
-
-        if (idx === state.currentIndex) {
-          return `
-            <div class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-indigo-600 text-white text-xs font-bold shadow-sm ring-2 ring-indigo-200 animate-pulse" title="Card ${idx + 1}: Current">
-              <span>0${idx + 1}</span>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-slate-100 border border-slate-200/70 text-slate-400 text-xs font-semibold" title="Card ${idx + 1}: Locked">
-            <span>0${idx + 1}</span>
-            <span class="text-[10px]">&#128274;</span>
-          </div>
-        `;
-      }).join('');
+      } catch (e) {}
     }
 
-    function updateComparisonBanner() {
-      const card = FLASHCARDS[state.currentIndex];
-      const res = state.results[state.currentIndex];
+    function flipCard(forceFlipped) {
+      const shouldFlip = typeof forceFlipped === "boolean"
+        ? forceFlipped
+        : !flashcard.classList.contains("is-flipped");
+      flashcard.classList.toggle("is-flipped", shouldFlip);
+      flashcard.classList.remove("pop-lift", "sweep");
+      void flashcard.offsetWidth;
+      flashcard.classList.add("pop-lift", "sweep");
+      playSound("flip");
+    }
 
-      if (!res.submitted) {
-        elComparisonBanner.className = 'mt-4 p-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-600 text-xs sm:text-sm flex items-center gap-3';
-        elComparisonBanner.innerHTML = `
-          <span class="text-lg">&#9997;&#65039;</span>
-          <div>
-            <div class="font-bold text-slate-800">Not submitted yet</div>
-            <div class="text-xs text-slate-500">Submit your predicted output below to check your answer and unlock the next card.</div>
-          </div>
-        `;
-        elBackLockNote.textContent = 'Submit answer below to advance';
+    function normalizeLines(text) {
+      return text
+        .replace(/\r\n/g, "\n")
+        .split("\n")
+        .map(s => s.trim())
+        .filter(Boolean)
+        .join("\n");
+    }
+
+    function checkMatchesExpected(userRaw, expectedRaw) {
+      const uNorm = normalizeLines(userRaw);
+      const eNorm = normalizeLines(expectedRaw);
+      if (uNorm === eNorm) return true;
+      // If expected has multiple lines, also accept comma-separated single line (e.g. "3, 1, 13")
+      if (eNorm.includes("\n") && userRaw.includes(",")) {
+        const commaNorm = userRaw.split(",").map(s => s.trim()).filter(Boolean).join("\n");
+        if (commaNorm === eNorm) return true;
+      }
+      return false;
+    }
+
+    function renderSteps() {
+      const stepsRow = document.getElementById("stepsRow");
+      stepsRow.innerHTML = "";
+      DECK.forEach((_, i) => {
+        const box = document.createElement("div");
+        box.className = "step-box";
+        const num = String(i + 1).padStart(2, "0");
+        if (i === currentIndex) {
+          box.classList.add("active");
+          box.textContent = num;
+        } else if (state[i].solved) {
+          box.classList.add("done-ok");
+          box.textContent = `${num} ✓`;
+        } else {
+          box.textContent = `${num} 🔒`;
+        }
+        stepsRow.appendChild(box);
+      });
+    }
+
+    function syncControls() {
+      const item = state[currentIndex];
+      const nextText = currentIndex === DECK.length - 1 ? "Finish Exam 🎉" : "Next Flashcard →";
+
+      // Strictly lock Next Flashcard until item.solved === true
+      nextFrontBtn.disabled = !item.solved;
+      nextBackBtn.disabled = !item.solved;
+      nextFrontBtn.textContent = item.solved ? nextText : `🔒 ${nextText}`;
+      nextBackBtn.textContent = item.solved ? nextText : `🔒 ${nextText}`;
+
+      predictionInput.classList.remove("input-error", "input-ok");
+      inlineFeedback.className = "inline-feedback";
+
+      const alertEl = document.getElementById("resultAlert");
+      const rightBoxTitle = document.getElementById("rightBoxTitle");
+      const expectedOutPre = document.getElementById("expectedOutPre");
+      const explanationBox = document.getElementById("explanationBox");
+
+      if (item.solved) {
+        predictionInput.classList.add("input-ok");
+        inlineFeedback.classList.add("show-ok");
+        inlineFeedback.textContent = "✅ Right output! Next flashcard is unlocked.";
+
+        alertEl.className = "result-alert correct";
+        alertEl.textContent = "✅ Right output! Next flashcard is now unlocked.";
+        document.getElementById("yourOutPre").textContent = item.lastAnswer;
+        rightBoxTitle.textContent = "Expected Console Output";
+        expectedOutPre.textContent = DECK[currentIndex].expected;
+        explanationBox.innerHTML = DECK[currentIndex].explanation;
+      } else if (item.attempts > 0) {
+        predictionInput.classList.add("input-error");
+        inlineFeedback.classList.add("show-err");
+        inlineFeedback.textContent = item.lastFeedback;
+
+        alertEl.className = "result-alert wrong";
+        alertEl.textContent = "🔒 Locked — Fix your prediction on the front to unlock the next card.";
+        document.getElementById("yourOutPre").textContent = item.lastAnswer;
+        rightBoxTitle.textContent = "Diagnostic Clue";
+        expectedOutPre.textContent = "🔒 Hidden until solved";
+        explanationBox.innerHTML = `<strong>Clue:</strong> ${item.lastFeedback}`;
+      } else {
+        alertEl.className = "result-alert unanswered";
+        alertEl.textContent = "🔒 Locked — Enter the right console output on the front to unlock the next card.";
+        document.getElementById("yourOutPre").textContent = "(Not submitted yet)";
+        rightBoxTitle.textContent = "Status";
+        expectedOutPre.textContent = "🔒 Solve on front to reveal";
+        explanationBox.innerHTML = "Predict the exact console output on the front side first. Once your output is right, the full walkthrough and next card will unlock!";
+      }
+    }
+
+    function renderCurrentCard() {
+      const card = DECK[currentIndex];
+      const numLabel = `${String(currentIndex + 1).padStart(2, "0")} / 07`;
+
+      flashcard.classList.remove("is-flipped");
+      document.getElementById("headerSub").textContent = `Card ${currentIndex + 1} of 7 • Right answer unlocks next card`;
+      document.getElementById("headerTopic").textContent = card.shortTitle;
+      document.getElementById("cardKicker").innerHTML = `CARD ${currentIndex + 1} OF 7 • <span>${card.shortTitle.toUpperCase()}</span>`;
+      document.getElementById("backKicker").innerHTML = `SOLUTION • <span>${card.shortTitle.toUpperCase()}</span>`;
+      document.getElementById("countPill").textContent = numLabel;
+      document.getElementById("backCountPill").textContent = numLabel;
+
+      renderCodeBlock(card.code);
+      document.getElementById("hintStrip").textContent = card.hint;
+
+      predictionInput.value = state[currentIndex].lastAnswer;
+      syncControls();
+      renderSteps();
+    }
+
+    function submitAnswer() {
+      const raw = predictionInput.value;
+      if (!raw.trim()) {
+        predictionInput.focus();
         return;
       }
 
-      elBackLockNote.textContent = 'Unlocked! Click Next below';
-      const displayUser = res.userRaw.trim() === '' ? '(empty)' : escapeHtml(res.userRaw);
+      const item = state[currentIndex];
+      const card = DECK[currentIndex];
+      if (!item.solved) {
+        item.attempts += 1;
+      }
+      item.lastAnswer = raw.trim();
 
-      if (res.isCorrect) {
-        elComparisonBanner.className = 'mt-4 p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/90 text-emerald-900 text-xs sm:text-sm flex items-start gap-3';
-        elComparisonBanner.innerHTML = `
-          <span class="text-lg leading-none mt-0.5">&#9989;</span>
-          <div class="flex-1 min-w-0">
-            <div class="font-extrabold text-emerald-900">Exact Match! Spot on.</div>
-            <div class="mt-1 text-xs text-emerald-800 font-mono bg-white/70 px-2.5 py-1.5 rounded-lg border border-emerald-200/70 whitespace-pre-wrap">Your output:\n${displayUser}</div>
-          </div>
-        `;
+      if (checkMatchesExpected(raw, card.expected)) {
+        item.solved = true;
+        item.lastFeedback = "";
+        syncControls();
+        renderSteps();
+        flipCard(true);
       } else {
-        elComparisonBanner.className = 'mt-4 p-3.5 rounded-2xl border border-amber-200 bg-amber-50/90 text-amber-950 text-xs sm:text-sm flex items-start gap-3';
-        elComparisonBanner.innerHTML = `
-          <span class="text-lg leading-none mt-0.5">&#9888;&#65039;</span>
-          <div class="flex-1 min-w-0">
-            <div class="font-extrabold text-amber-950">Check Diff — Good warm-up catch!</div>
-            <div class="mt-1 text-xs text-amber-900 font-mono bg-white/80 px-2.5 py-1.5 rounded-lg border border-amber-200/80 whitespace-pre-wrap">Your output:\n${displayUser}</div>
-          </div>
-        `;
+        item.solved = false;
+        item.lastFeedback = card.diagnose(raw);
+        syncControls();
+        renderSteps();
+        answerBox.classList.remove("shake");
+        void answerBox.offsetWidth;
+        answerBox.classList.add("shake");
+        playSound("error");
+        predictionInput.focus();
       }
     }
 
-    function renderCurrentCard(animateEntrance = false) {
-      const card = FLASHCARDS[state.currentIndex];
-      const res = state.results[state.currentIndex];
+    function advanceCard() {
+      // Strictly block advancing unless solved
+      if (!state[currentIndex].solved) return;
 
-      // Header updates
-      elHeaderProgress.textContent = `Card ${card.id} of ${FLASHCARDS.length} • Diagnostic Check`;
-      elHeaderTopic.textContent = card.topic;
-      renderStepIndicators();
-
-      // Front Face updates
-      elFrontSubtitle.textContent = `CARD ${card.id} OF ${FLASHCARDS.length} • ${card.topic.toUpperCase()}`;
-      elFrontNumberPill.textContent = card.numLabel;
-      elFrontNumberPill.className = `px-3 py-1 rounded-full text-xs font-mono font-bold border ${card.pillClasses}`;
-      elCodeDisplay.innerHTML = renderHighlightedCode(card.code);
-      elHintText.textContent = card.hint;
-
-      // Reset Hint Drawer
-      state.hintOpen = false;
-      elHintDrawer.classList.add('hidden');
-      elHintChevron.style.transform = 'rotate(0deg)';
-
-      // Back Face updates
-      elBackNumberPill.textContent = `${card.numLabel} • SOLUTION`;
-      elBackTopicLabel.textContent = card.topic.toUpperCase();
-      elExpectedOutput.textContent = card.expectedOutput;
-      elExplanation.textContent = card.explanation;
-      updateComparisonBanner();
-
-      // Reset Flip State cleanly without animation on card load
-      state.isFlipped = false;
-      elFlashcardInner.classList.remove('is-flipped', 'animate-to-back', 'animate-to-front');
-      elFlashcardInner.style.transform = 'rotateY(0deg)';
-
-      // Input & Gated Progression Controls
-      elAnswerInput.value = res.userRaw || '';
-      if (res.submitted) {
-        elSubmitBtn.textContent = 'Update Answer';
-        elLockIndicator.classList.add('hidden');
-        elNextContainer.classList.remove('hidden');
-        elNextContainer.classList.add('reveal-btn');
-        elNextBtnLabel.textContent =
-          state.currentIndex === FLASHCARDS.length - 1
-            ? 'View Diagnostic Results →'
-            : 'Next Flashcard →';
+      if (currentIndex < DECK.length - 1) {
+        currentIndex++;
+        renderCurrentCard();
       } else {
-        elSubmitBtn.textContent = 'Submit Answer';
-        elLockIndicator.classList.remove('hidden');
-        elNextContainer.classList.add('hidden');
-        elNextContainer.classList.remove('reveal-btn');
-      }
+        document.getElementById("scene").classList.add("hidden");
+        const summaryCard = document.getElementById("summaryCard");
+        summaryCard.classList.remove("hidden");
+        const firstTryCount = state.filter(s => s.attempts === 1).length;
+        document.getElementById("summaryScore").textContent = `${firstTryCount} / ${DECK.length} Solved on 1st Try`;
 
-      // Entrance slide animation
-      if (animateEntrance) {
-        elTiltWrapper.classList.remove('card-enter');
-        void elTiltWrapper.offsetWidth; // trigger reflow
-        elTiltWrapper.classList.add('card-enter');
+        const rows = document.getElementById("summaryRows");
+        rows.innerHTML = "";
+        DECK.forEach((c, idx) => {
+          const tries = state[idx].attempts;
+          const row = document.createElement("div");
+          row.className = "summary-row";
+          row.innerHTML = `
+            <span>${idx + 1}. ${c.shortTitle}</span>
+            <span class="${tries === 1 ? "status-solid" : "status-review"}">
+              ${tries === 1 ? "✅ 1st Try" : `🔁 Solved (${tries} tries)`}
+            </span>
+          `;
+          rows.appendChild(row);
+        });
       }
     }
 
-    // =========================================================================
-    // 8. INTERACTIVE 3D FLIP & SPECULAR SHEEN
-    // =========================================================================
-    function flipCard(forceState = null) {
-      const targetFlipped = forceState !== null ? forceState : !state.isFlipped;
-      if (targetFlipped === state.isFlipped) return;
-
-      state.isFlipped = targetFlipped;
-      sfx.playFlip();
-
-      // Trigger specular light sheen sweep across card surface
-      elFlipSheen.classList.remove('sheen-active');
-      void elFlipSheen.offsetWidth;
-      elFlipSheen.classList.add('sheen-active');
-
-      // Apply springy 3D lift + flip animation
-      elFlashcardInner.classList.remove('animate-to-back', 'animate-to-front', 'is-flipped');
-      void elFlashcardInner.offsetWidth;
-
-      if (state.isFlipped) {
-        elFlashcardInner.classList.add('animate-to-back', 'is-flipped');
-      } else {
-        elFlashcardInner.classList.add('animate-to-front');
-      }
-    }
-
-    // Double-Click on Flashcard to Flip (ignoring clicks inside Hint button or Flip icon button)
-    elFlashcardInner.addEventListener('dblclick', (e) => {
-      if (e.target.closest('button')) return;
+    flashcard.addEventListener("dblclick", (e) => {
+      if (e.target.closest("textarea, button")) return;
       flipCard();
     });
 
-    // Double-Tap Support for Touch Devices
-    let lastTapTime = 0;
-    elFlashcardInner.addEventListener('touchend', (e) => {
-      if (e.target.closest('button')) return;
-      const now = Date.now();
-      const delta = now - lastTapTime;
-      if (delta > 0 && delta < 320) {
-        e.preventDefault();
-        flipCard();
-        lastTapTime = 0;
-      } else {
-        lastTapTime = now;
-      }
+    tiltWrap.addEventListener("mousemove", (e) => {
+      const rect = tiltWrap.getBoundingClientRect();
+      const rx = (((e.clientY - rect.top) / rect.height) - 0.5) * -5;
+      const ry = (((e.clientX - rect.left) / rect.width) - 0.5) * 5;
+      tiltWrap.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
     });
 
-    // Corner Accessibility Flip Buttons
-    document.querySelectorAll('[data-flip-trigger]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        flipCard();
+    tiltWrap.addEventListener("mouseleave", () => {
+      tiltWrap.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+
+    document.getElementById("checkBtn").addEventListener("click", submitAnswer);
+    predictionInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") submitAnswer();
+    });
+
+    document.getElementById("frontFlipBtn").addEventListener("click", () => flipCard());
+    document.getElementById("backFlipBtn").addEventListener("click", () => flipCard(false));
+    document.getElementById("flipToCodeBtn").addEventListener("click", () => flipCard(false));
+    nextFrontBtn.addEventListener("click", advanceCard);
+    nextBackBtn.addEventListener("click", advanceCard);
+
+    document.getElementById("soundToggle").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      currentIndex = 0;
+      state.forEach((_, i) => {
+        state[i] = { solved: false, attempts: 0, lastAnswer: "", lastFeedback: "" };
       });
+      document.getElementById("summaryCard").classList.add("hidden");
+      document.getElementById("scene").classList.remove("hidden");
+      renderCurrentCard();
     });
 
-    // =========================================================================
-    // 9. REAL-TIME 3D CURSOR TILT & RADIAL GLARE
-    // =========================================================================
-    elTiltWrapper.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch') return;
-      const rect = elTiltWrapper.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const percentX = x / rect.width;
-      const percentY = y / rect.height;
-
-      // Update radial glare coordinates
-      elTiltWrapper.style.setProperty('--mouse-x', `${(percentX * 100).toFixed(1)}%`);
-      elTiltWrapper.style.setProperty('--mouse-y', `${(percentY * 100).toFixed(1)}%`);
-
-      // Subtle tilt up to ±6 deg
-      const tiltY = (percentX - 0.5) * 11;
-      const tiltX = (0.5 - percentY) * 11;
-
-      elTiltWrapper.classList.add('is-tilting');
-      elTiltWrapper.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
-    });
-
-    elTiltWrapper.addEventListener('pointerleave', () => {
-      elTiltWrapper.classList.remove('is-tilting');
-      elTiltWrapper.style.transform = 'rotateX(0deg) rotateY(0deg)';
-    });
-
-    // =========================================================================
-    // 10. HINT DRAWER & SOUND TOGGLE
-    // =========================================================================
-    elHintToggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      state.hintOpen = !state.hintOpen;
-      if (state.hintOpen) {
-        elHintDrawer.classList.remove('hidden');
-        elHintChevron.style.transform = 'rotate(180deg)';
-      } else {
-        elHintDrawer.classList.add('hidden');
-        elHintChevron.style.transform = 'rotate(0deg)';
-      }
-    });
-
-    elSoundToggleBtn.addEventListener('click', () => {
-      sfx.enabled = !sfx.enabled;
-      elSoundIcon.textContent = sfx.enabled ? '🔊' : '🔇';
-      elSoundLabel.textContent = sfx.enabled ? 'Sound On' : 'Muted';
-      if (sfx.enabled) sfx.playSlide();
-    });
-
-    // =========================================================================
-    // 11. ANSWER SUBMISSION & GATED PROGRESSION
-    // =========================================================================
-    function handleSubmitAnswer() {
-      const rawInput = elAnswerInput.value;
-      const normalizedUser = normalizeConsoleOutput(rawInput);
-
-      // Require at least some non-whitespace input
-      if (normalizedUser === '') {
-        elAnswerInput.classList.remove('shake-input');
-        void elAnswerInput.offsetWidth;
-        elAnswerInput.classList.add('shake-input');
-        elAnswerInput.focus();
-        return;
-      }
-
-      const card = FLASHCARDS[state.currentIndex];
-      const normalizedExpected = normalizeConsoleOutput(card.expectedOutput);
-      const isCorrect = normalizedUser === normalizedExpected;
-
-      state.results[state.currentIndex] = {
-        submitted: true,
-        userRaw: rawInput,
-        isCorrect
-      };
-
-      if (isCorrect) {
-        sfx.playCorrect();
-      } else {
-        sfx.playMiss();
-      }
-
-      updateComparisonBanner();
-      renderStepIndicators();
-
-      // Auto-flip card to back face if currently on front
-      if (!state.isFlipped) {
-        flipCard(true);
-      }
-
-      // Unlock & reveal Next Flashcard / View Diagnostic Results button
-      elSubmitBtn.textContent = 'Update Answer';
-      elLockIndicator.classList.add('hidden');
-      elNextContainer.classList.remove('hidden');
-      elNextContainer.classList.remove('reveal-btn');
-      void elNextContainer.offsetWidth;
-      elNextContainer.classList.add('reveal-btn');
-
-      elNextBtnLabel.textContent =
-        state.currentIndex === FLASHCARDS.length - 1
-          ? 'View Diagnostic Results →'
-          : 'Next Flashcard →';
-    }
-
-    elSubmitBtn.addEventListener('click', handleSubmitAnswer);
-
-    elAnswerInput.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        handleSubmitAnswer();
-      }
-    });
-
-    elNextBtn.addEventListener('click', () => {
-      // Strict lock guard
-      if (!state.results[state.currentIndex].submitted) return;
-
-      if (state.currentIndex < FLASHCARDS.length - 1) {
-        state.currentIndex += 1;
-        sfx.playSlide();
-        renderCurrentCard(true);
-        elAnswerInput.focus();
-      } else {
-        showDiagnosticSummary();
-      }
-    });
-
-    // =========================================================================
-    // 12. TUTOR DIAGNOSTIC SUMMARY & RETAKE
-    // =========================================================================
-    function showDiagnosticSummary() {
-      sfx.playCorrect();
-      elExamStage.classList.add('hidden');
-      elSummaryStage.classList.remove('hidden');
-
-      const totalCorrect = state.results.filter((r) => r.isCorrect).length;
-      elHeaderProgress.textContent = `Completed • Score ${totalCorrect} of ${FLASHCARDS.length}`;
-      elHeaderTopic.textContent = 'Diagnostic Summary';
-
-      document.getElementById('summary-score-value').textContent = `${totalCorrect} / ${FLASHCARDS.length}`;
-      document.getElementById('summary-score-emoji').textContent =
-        totalCorrect >= 6 ? '🏆' : totalCorrect >= 4 ? '💪' : '🧭';
-
-      document.getElementById('summary-subtitle').textContent =
-        totalCorrect >= 5
-          ? 'Strong recall! Patch the highlighted topic(s) in 10 minutes and move forward into OOP.'
-          : 'Great warm-up! Review the "Needs Quick Refresh" cards below before diving into new OOP concepts.';
-
-      const listContainer = document.getElementById('summary-cards-list');
-      listContainer.innerHTML = FLASHCARDS.map((card, idx) => {
-        const res = state.results[idx];
-        const statusBadge = res.isCorrect
-          ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">&#9989; Mastered</span>`
-          : `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">&#9888;&#65039; Needs Quick Refresh</span>`;
-
-        const userOutputDisplay = escapeHtml(normalizeConsoleOutput(res.userRaw) || '(no answer)');
-        const expectedDisplay = escapeHtml(card.expectedOutput);
-
-        return `
-          <div class="p-4 sm:p-5 rounded-2xl border ${res.isCorrect ? 'border-slate-200/90 bg-slate-50/50' : 'border-amber-200/90 bg-amber-50/30'}">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">
-                  0${card.id}
-                </span>
-                <h3 class="font-bold text-slate-900 text-sm sm:text-base">${card.topic}</h3>
-              </div>
-              ${statusBadge}
-            </div>
-
-            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
-              <div class="p-3 rounded-xl bg-white border border-slate-200">
-                <div class="text-[11px] font-sans font-bold uppercase tracking-wider text-slate-400 mb-1">Her Answer</div>
-                <pre class="m-0 whitespace-pre-wrap ${res.isCorrect ? 'text-emerald-700' : 'text-rose-600'}">${userOutputDisplay}</pre>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-900 text-emerald-400 border border-slate-800">
-                <div class="text-[11px] font-sans font-bold uppercase tracking-wider text-slate-400 mb-1">Expected Output</div>
-                <pre class="m-0 whitespace-pre-wrap">${expectedDisplay}</pre>
-              </div>
-            </div>
-
-            ${!res.isCorrect ? `<p class="mt-2.5 text-xs text-slate-600 leading-relaxed"><strong class="text-slate-800">Quick Tip:</strong> ${card.explanation}</p>` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('retake-exam-btn').addEventListener('click', () => {
-      state.currentIndex = 0;
-      state.isFlipped = false;
-      state.hintOpen = false;
-      state.results = FLASHCARDS.map(() => ({
-        submitted: false,
-        userRaw: '',
-        isCorrect: false
-      }));
-
-      elSummaryStage.classList.add('hidden');
-      elExamStage.classList.remove('hidden');
-      sfx.playSlide();
-      renderCurrentCard(true);
-    });
-
-    // Initialize App on Load
-    window.addEventListener('DOMContentLoaded', () => {
-      renderCurrentCard(false);
-    });
+    renderCurrentCard();
   </script>
 </body>
 </html>
