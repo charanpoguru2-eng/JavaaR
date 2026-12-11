@@ -3,77 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Java Refresher Flashcard Exam</title>
+  <title>Java String Pool — Visual Memory Animation</title>
   <style>
     :root {
-      --bg: #f4f6fb;
-      --grid-line: rgba(148, 163, 184, 0.16);
-      --surface: #ffffff;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #6366f1;
-      --primary-dark: #4f46e5;
-      --primary-soft: #eef2ff;
-      --code-bg: #161b26;
-      --code-bar: #1f2636;
-      --success: #16a34a;
-      --success-soft: #dcfce7;
-      --warn: #d97706;
-      --warn-soft: #fef3c7;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #161f33;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --pool: #38bdf8;
+      --pool-glow: rgba(56, 189, 248, 0.35);
+      --heap: #f59e0b;
+      --heap-glow: rgba(245, 158, 11, 0.35);
+      --ok: #22c55e;
+      --bad: #f43f5e;
       --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
       font-family: var(--sans);
       color: var(--text);
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-      background-size: 28px 28px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.07), transparent 40%),
+        var(--bg);
       display: flex;
       justify-content: center;
       padding: 24px 16px 48px;
-      line-height: 1.5;
+      overflow-x: hidden;
     }
 
-    .container {
+    .app {
       width: 100%;
-      max-width: 720px;
+      max-width: 1040px;
       display: flex;
       flex-direction: column;
       gap: 18px;
+      position: relative;
     }
 
-    /* Top Header Card */
-    .header-card {
-      background: var(--surface);
+    /* Header */
+    .topbar {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 18px 22px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .header-top {
+      padding: 16px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -83,1163 +67,869 @@
       gap: 12px;
     }
 
-    .logo-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: #18181b;
-      color: #facc15;
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #090d16;
       font-family: var(--mono);
-      font-weight: 700;
+      font-weight: 900;
       font-size: 0.9rem;
       display: grid;
       place-items: center;
-      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
     }
 
-    .brand-text h1 {
-      font-size: 1.02rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: var(--text);
-    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: 0.01em; }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
 
-    .brand-text p {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .header-pills {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .topic-pill {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-    }
-
-    .sound-btn {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      color: #334155;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s;
-    }
-
-    .sound-btn:hover {
-      background: #f1f5f9;
-    }
-
-    /* Step Tracker */
-    .steps-row {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-    }
-
-    .step-box {
-      height: 30px;
-      border-radius: 8px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      color: #94a3b8;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: all 0.25s ease;
-    }
-
-    .step-box.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.32);
-    }
-
-    .step-box.done-ok {
-      background: var(--success-soft);
-      border-color: #86efac;
-      color: var(--success);
-    }
-
-    /* 3D Interactive Flashcard Stage */
-    .scene {
-      perspective: 1600px;
-      width: 100%;
-    }
-
-    .tilt-wrap {
-      transform-style: preserve-3d;
-      transition: transform 0.16s ease-out;
-      border-radius: 22px;
-      position: relative;
-    }
-
-    .flashcard {
-      display: grid;
-      width: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.76s cubic-bezier(0.22, 1.32, 0.36, 1);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .flashcard.is-flipped {
-      transform: rotateY(180deg);
-    }
-
-    .flashcard.pop-lift {
-      animation: cardLift 0.76s cubic-bezier(0.22, 1.32, 0.36, 1);
-    }
-
-    @keyframes cardLift {
-      0% { scale: 1; }
-      45% { scale: 1.03; }
-      100% { scale: 1; }
-    }
-
-    @keyframes shakeBox {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
-    }
-
-    .shake {
-      animation: shakeBox 0.38s ease;
-    }
-
-    .face {
-      grid-area: 1 / 1;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
-      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .face-back {
-      transform: rotateY(180deg);
-    }
-
-    .sheen {
-      pointer-events: none;
-      position: absolute;
-      inset: -50%;
-      background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.45) 50%, transparent 58%);
-      transform: translateX(-100%);
-      z-index: 5;
-    }
-
-    .flashcard.sweep .sheen {
-      animation: sheenSweep 0.72s ease-out forwards;
-    }
-
-    @keyframes sheenSweep {
-      from { transform: translateX(-80%); }
-      to { transform: translateX(80%); }
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .card-kicker {
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .card-kicker span {
-      color: var(--primary);
-    }
-
-    .card-badge-group {
+    .controls {
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    .count-pill {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #ecfdf5;
-      color: #059669;
-      border: 1px solid #a7f3d0;
-    }
-
-    .flip-icon-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: #475569;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      font-size: 0.9rem;
-    }
-
-    .flip-icon-btn:hover {
-      background: #f1f5f9;
-    }
-
-    .question-prompt {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    /* Dark Editor Window */
-    .editor-window {
-      background: var(--code-bg);
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid #263044;
-      cursor: text;
-      user-select: text;
-    }
-
-    .editor-bar {
-      background: var(--code-bar);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .editor-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .traffic-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .traffic-dots span {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    .traffic-dots span:nth-child(1) { background: #ef4444; }
-    .traffic-dots span:nth-child(2) { background: #f59e0b; }
-    .traffic-dots span:nth-child(3) { background: #22c55e; }
-
-    .filename {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: #94a3b8;
-    }
-
-    .dblclick-note {
-      font-size: 0.72rem;
-      color: #64748b;
-    }
-
-    .code-body {
-      padding: 14px 16px;
-      font-family: var(--mono);
-      font-size: 0.88rem;
-      line-height: 1.65;
-      overflow-x: auto;
-      color: #e2e8f0;
-    }
-
-    .code-line {
-      display: flex;
-      gap: 16px;
-      white-space: pre;
-    }
-
-    .line-num {
-      color: #475569;
-      text-align: right;
-      min-width: 18px;
-      user-select: none;
-    }
-
-    .tok-kw { color: #c084fc; font-weight: 600; }
-    .tok-type { color: #38bdf8; }
-    .tok-str { color: #4ade80; }
-    .tok-num { color: #fbbf24; }
-
-    .hint-strip {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--primary);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.84rem;
-      color: #334155;
-    }
-
-    /* Gated Input Box */
-    .answer-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      cursor: default;
-    }
-
-    .answer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #1e293b;
-    }
-
-    .answer-header span {
-      font-weight: 500;
-      color: var(--muted);
-      font-size: 0.76rem;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 76px;
-      resize: vertical;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: #0f172a;
-      color: #4ade80;
-      font-family: var(--mono);
-      font-size: 0.92rem;
-      padding: 10px 12px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
-    }
-
-    textarea.input-error {
-      border-color: var(--danger);
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
-    }
-
-    textarea.input-ok {
-      border-color: var(--success);
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
-    }
-
-    .inline-feedback {
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 9px;
-      display: none;
-    }
-
-    .inline-feedback.show-err {
-      display: block;
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-
-    .inline-feedback.show-ok {
-      display: block;
-      background: var(--success-soft);
-      color: #15803d;
-      border: 1px solid #86efac;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 10px;
       flex-wrap: wrap;
     }
 
     .btn {
-      flex: 1;
-      min-width: 160px;
-      border: none;
-      border-radius: 11px;
-      padding: 11px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
       font-family: var(--sans);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 10px;
       cursor: pointer;
-      transition: background 0.15s, opacity 0.15s, transform 0.1s;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
+    .btn:hover:not(:disabled) {
+      background: #1e293b;
+      border-color: rgba(148, 163, 184, 0.35);
+      transform: translateY(-1px);
     }
 
-    .btn-primary:hover {
-      background: var(--primary-dark);
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-play {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border: none;
+      color: #090d16;
     }
 
-    .btn-next {
-      background: var(--success);
-      color: #ffffff;
+    .btn-play:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
     }
 
-    .btn-next:hover:not(:disabled) {
-      background: #15803d;
-    }
-
-    .btn-next:disabled {
-      background: #e2e8f0;
-      color: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    /* Back Face */
-    .result-alert {
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .result-alert.unanswered {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      border: 1px solid #c7d2fe;
-    }
-
-    .result-alert.correct {
-      background: var(--success-soft);
-      color: #15803d;
-      border: 1px solid #86efac;
-    }
-
-    .result-alert.wrong {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-
-    .diff-grid {
+    /* Main Layout */
+    .stage-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+      align-items: stretch;
     }
 
-    @media (max-width: 540px) {
-      .diff-grid {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 860px) {
+      .stage-grid { grid-template-columns: 1fr; }
     }
 
-    .console-card {
-      background: var(--code-bg);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: #f8fafc;
-    }
-
-    .console-card h4 {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #94a3b8;
-      margin-bottom: 6px;
-    }
-
-    .console-card pre {
-      font-family: var(--mono);
-      font-size: 0.9rem;
-      white-space: pre-wrap;
-    }
-
-    .explanation-box {
-      background: #f8fafc;
+    .card {
+      background: rgba(17, 24, 39, 0.82);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 0.9rem;
-      color: #334155;
-    }
-
-    /* Summary Card */
-    .summary-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
+      border-radius: 18px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    .summary-score {
-      font-family: var(--mono);
-      font-size: 1.5rem;
+    .section-tag {
+      font-size: 0.72rem;
       font-weight: 800;
-      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .summary-rows {
+    /* Code Editor */
+    .editor {
+      background: #0b101d;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .editor-head {
+      background: #131b2e;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 9px; height: 9px; border-radius: 50%; }
+    .dots span:nth-child(1) { background: #f43f5e; }
+    .dots span:nth-child(2) { background: #f59e0b; }
+    .dots span:nth-child(3) { background: #22c55e; }
+    .file { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+
+    .code-list {
+      padding: 8px 0;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      border-left: 3px solid transparent;
+      color: #64748b;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .code-row:hover { background: rgba(255, 255, 255, 0.03); color: #cbd5e1; }
+    .code-row.done { color: #cbd5e1; }
+
+    .code-row.active {
+      background: rgba(56, 189, 248, 0.12);
+      border-left-color: var(--pool);
+      color: #ffffff;
+    }
+
+    .ln { min-width: 14px; text-align: right; opacity: 0.5; user-select: none; }
+    .kw { color: #c084fc; font-weight: 700; }
+    .tp { color: #38bdf8; }
+    .st { color: #4ade80; }
+
+    /* Narration Banner */
+    .narration {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      min-height: 86px;
+    }
+
+    .narration strong { color: var(--pool); }
+    .narration code {
+      font-family: var(--mono);
+      background: rgba(15, 23, 42, 0.7);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #4ade80;
+      font-size: 0.82rem;
+    }
+
+    /* Equality Checks */
+    .checks {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .summary-row {
+    .check-pill {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
+      padding: 9px 12px;
       border-radius: 10px;
-      background: #f8fafc;
+      background: #0b101d;
       border: 1px solid var(--border);
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      animation: slideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .status-solid { color: var(--success); white-space: nowrap; }
-    .status-review { color: var(--warn); white-space: nowrap; }
+    .res-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .res-true { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .res-false { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    /* Memory Stage */
+    .memory-canvas {
+      position: relative;
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 58px;
+      min-height: 410px;
+      padding: 8px 4px;
+    }
+
+    @media (max-width: 600px) {
+      .memory-canvas {
+        grid-template-columns: 135px 1fr;
+        gap: 28px;
+      }
+    }
+
+    .svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+      overflow: visible;
+    }
+
+    .zone {
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stack-zone {
+      background: #0b101d;
+      border: 1px solid var(--border);
+    }
+
+    .heap-zone {
+      background: #0b101d;
+      border: 1px solid var(--border);
+      gap: 14px;
+    }
+
+    .pool-zone {
+      background: rgba(56, 189, 248, 0.05);
+      border: 1.5px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 185px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .regular-zone {
+      background: rgba(245, 158, 11, 0.05);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 135px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .zone-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pool-zone .zone-title { color: var(--pool); }
+    .regular-zone .zone-title { color: var(--heap); }
+
+    /* Scanner Beam */
+    .scanner {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.28), transparent);
+      transform: translateX(-100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .scanner.sweep {
+      animation: scanSweep 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes scanSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .status-toast {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-hit { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .toast-miss { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .toast-new { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+    /* Stack Variables & Heap Objects */
+    .var-node {
+      background: #161f33;
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      animation: popNode 0.4s cubic-bezier(0.22, 1.35, 0.36, 1);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .var-node.active-var {
+      border-color: var(--pool);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+
+    .var-node.active-heap {
+      border-color: var(--heap);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
+    }
+
+    .addr-chip {
+      font-size: 0.72rem;
+      color: var(--pool);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .addr-chip.heap-chip {
+      color: var(--heap);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .obj-node {
+      background: #161f33;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 12px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+      animation: popNode 0.45s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .obj-node.heap-obj {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .obj-node.hit-pulse {
+      animation: hitBurst 0.75s ease;
+    }
+
+    .obj-val { color: #4ade80; }
+    .obj-addr { font-size: 0.74rem; color: var(--muted); }
+
+    .empty-hint {
+      margin: auto 0;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #475569;
+      font-style: italic;
+    }
+
+    /* Flying Literal Token */
+    .flying-token {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #4ade80;
+      border: 1.5px solid var(--pool);
+      box-shadow: 0 0 22px var(--pool-glow);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .flying-token.heap-token {
+      border-color: var(--heap);
+      box-shadow: 0 0 22px var(--heap-glow);
+    }
+
+    /* SVG Animated Beam */
+    .beam-path {
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+    }
+
+    .beam-draw {
+      stroke-dasharray: 500;
+      stroke-dashoffset: 500;
+      animation: drawBeam 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawBeam {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes popNode {
+      0% { opacity: 0; transform: scale(0.84) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes hitBurst {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); border-color: #4ade80; }
+      60% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); border-color: #4ade80; }
+      100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header-card">
-      <div class="header-top">
-        <div class="brand">
-          <div class="logo-badge">&lt;/&gt;</div>
-          <div class="brand-text">
-            <h1>JAVA REFRESHER EXAM</h1>
-            <p id="headerSub">Card 1 of 7 • Right answer unlocks next card</p>
-          </div>
-        </div>
-        <div class="header-pills">
-          <span class="topic-pill" id="headerTopic">Operators &amp; Division</span>
-          <button class="sound-btn" id="soundToggle">🔊 Sound On</button>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">JVM</div>
+        <div>
+          <h1>Java String Pool Animation</h1>
+          <p id="stepLabel">Step 1 of 4 • Watch how Java stores &amp; reuses Strings</p>
         </div>
       </div>
-      <div class="steps-row" id="stepsRow"></div>
+      <div class="controls">
+        <button class="btn" id="prevBtn">← Prev</button>
+        <button class="btn btn-play" id="playBtn">▶ Play Auto</button>
+        <button class="btn" id="nextBtn">Next →</button>
+        <button class="btn" id="resetBtn">↻ Replay</button>
+      </div>
     </header>
 
-    <div class="scene" id="scene">
-      <div class="tilt-wrap" id="tiltWrap">
-        <div class="flashcard" id="flashcard">
-          <div class="sheen"></div>
+    <main class="stage-grid">
+      <!-- Left Column -->
+      <section class="card">
+        <div class="section-tag">
+          <span>Java Execution</span>
+          <span>Click any line</span>
+        </div>
 
-          <!-- FRONT -->
-          <div class="face face-front">
-            <div class="card-header">
-              <div class="card-kicker" id="cardKicker">CARD 1 OF 7 • <span>OPERATORS &amp; DIVISION</span></div>
-              <div class="card-badge-group">
-                <span class="count-pill" id="countPill">01 / 07</span>
-                <button class="flip-icon-btn" id="frontFlipBtn" title="Flip card">↻</button>
-              </div>
-            </div>
+        <div class="editor">
+          <div class="editor-head">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span class="file">Main.java</span>
+          </div>
+          <div class="code-list" id="codeList"></div>
+        </div>
 
-            <div class="question-prompt">Predict the exact console output of this Java code:</div>
+        <div class="narration" id="narration"></div>
 
-            <div class="editor-window">
-              <div class="editor-bar">
-                <div class="editor-left">
-                  <div class="traffic-dots"><span></span><span></span><span></span></div>
-                  <span class="filename">Main.java</span>
-                </div>
-                <span class="dblclick-note">Double-click card to flip ↻</span>
-              </div>
-              <div class="code-body" id="codeBody"></div>
-            </div>
+        <div class="section-tag"><span>Reference vs Content</span></div>
+        <div class="checks" id="checks"></div>
+      </section>
 
-            <div class="hint-strip" id="hintStrip"></div>
+      <!-- Right Column -->
+      <section class="card">
+        <div class="section-tag">
+          <span>Live JVM Memory</span>
+          <span><span style="color:var(--pool)">● Pool</span> &nbsp; <span style="color:var(--heap)">● Regular Heap</span></span>
+        </div>
 
-            <div class="answer-box" id="answerBox">
-              <div class="answer-header">
-                <label for="predictionInput">Your Console Output Prediction</label>
-                <span>Press Ctrl + Enter to check</span>
-              </div>
-              <textarea id="predictionInput" placeholder="Type exact console output here..."></textarea>
-              <div class="inline-feedback" id="inlineFeedback"></div>
-              <div class="btn-group">
-                <button class="btn btn-primary" id="checkBtn">Check Output</button>
-                <button class="btn btn-next" id="nextFrontBtn" disabled>🔒 Next Flashcard →</button>
-              </div>
-            </div>
+        <div class="memory-canvas" id="memoryCanvas">
+          <svg class="svg-layer" id="svgLayer">
+            <defs>
+              <marker id="tipPool" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+              <marker id="tipHeap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+              </marker>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+          </svg>
+
+          <!-- Stack -->
+          <div class="zone stack-zone">
+            <div class="zone-title"><span>Stack (main)</span></div>
+            <div id="stackList" style="display:flex; flex-direction:column; gap:10px; flex:1;"></div>
           </div>
 
-          <!-- BACK -->
-          <div class="face face-back">
-            <div class="card-header">
-              <div class="card-kicker" id="backKicker">SOLUTION • <span>OPERATORS &amp; DIVISION</span></div>
-              <div class="card-badge-group">
-                <span class="count-pill" id="backCountPill">01 / 07</span>
-                <button class="flip-icon-btn" id="backFlipBtn" title="Flip back to code">↺</button>
+          <!-- Heap -->
+          <div class="zone heap-zone">
+            <div class="zone-title"><span>Heap Memory</span></div>
+
+            <div class="pool-zone" id="poolZone">
+              <div class="scanner" id="poolScanner"></div>
+              <div class="zone-title">
+                <span>String Constant Pool</span>
+                <span class="status-toast" id="poolToast"></span>
               </div>
+              <div id="poolList" style="display:flex; flex-direction:column; gap:10px; flex:1;"></div>
             </div>
 
-            <div class="result-alert unanswered" id="resultAlert">
-              Enter the right console output on the front to unlock the next card!
-            </div>
-
-            <div class="diff-grid">
-              <div class="console-card">
-                <h4>Your Last Prediction</h4>
-                <pre id="yourOutPre">(Not submitted yet)</pre>
+            <div class="regular-zone" id="regularZone">
+              <div class="zone-title">
+                <span>Regular Heap (new)</span>
+                <span class="status-toast" id="heapToast"></span>
               </div>
-              <div class="console-card">
-                <h4 id="rightBoxTitle">Status</h4>
-                <pre id="expectedOutPre">🔒 Solve on front to reveal</pre>
-              </div>
-            </div>
-
-            <div class="explanation-box" id="explanationBox"></div>
-
-            <div class="btn-group">
-              <button class="btn btn-primary" id="flipToCodeBtn">↺ Flip Back to Code</button>
-              <button class="btn btn-next" id="nextBackBtn" disabled>🔒 Next Flashcard →</button>
+              <div id="heapList" style="display:flex; flex-direction:column; gap:10px; flex:1;"></div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <section class="summary-card hidden" id="summaryCard">
-      <div>
-        <span class="topic-pill">All 7 Cards Solved</span>
-        <h2 style="margin-top: 10px; font-size: 1.3rem;">Tutor Diagnostic Summary</h2>
-        <div class="summary-score" id="summaryScore">0 / 7 First-Try</div>
-      </div>
-      <div class="summary-rows" id="summaryRows"></div>
-      <button class="btn btn-primary" id="restartBtn">↻ Restart Flashcard Exam</button>
-    </section>
+      </section>
+    </main>
   </div>
 
   <script>
-    const DECK = [
+    const STEPS = [
       {
-        shortTitle: "Operators & Division",
-        code: [
-          "public class Main {",
-          "    public static void main(String[] args) {",
-          "        int a = 7;",
-          "        int b = 2;",
-          "        System.out.println(a / b);",
-          "        System.out.println(a % b);",
-          "        System.out.println(a + b * 3);",
-          "    }",
-          "}"
-        ].join("\n"),
-        hint: "💡 Hint: Both a and b are integers (int), and * runs before +.",
-        expected: "3\n1\n13",
-        diagnose(ans) {
-          if (ans.includes("3.5")) return "❌ Line 1 check: a and b are both int, so 7 / 2 drops the decimal (.5)!";
-          if (ans.includes("27")) return "❌ Line 3 check: Multiplication (*) runs before addition (+) in Java!";
-          return "❌ Not quite — trace all 3 println statements line by line.";
-        },
-        explanation: "<strong>Why:</strong> <code>7 / 2</code> performs integer division and drops the decimal (<code>3</code>). <code>7 % 2</code> returns the remainder (<code>1</code>). Multiplication runs before addition: <code>7 + (2 * 3) = 13</code>."
+        code: `<span class="tp">String</span> s1 = <span class="st">"Java"</span>;`,
+        token: `"Java"`,
+        destZone: "pool",
+        toast: { zone: "pool", text: "MISS → CREATED", cls: "toast-miss" },
+        narration: `<strong>1. Pool Miss & Create:</strong> JVM scans the String Pool for <code>"Java"</code>. Not found—so it allocates <code>"Java"</code> at <code>@0x101</code> and links <code>s1</code>.`,
+        stack: [{ name: "s1", target: "p1", addr: "@0x101", fresh: true }],
+        pool: [{ id: "p1", val: '"Java"', addr: "@0x101" }],
+        heap: [],
+        hitId: null,
+        checks: []
       },
       {
-        shortTitle: "Conditionals & Logic",
-        code: [
-          "public class Main {",
-          "    public static void main(String[] args) {",
-          "        int score = 75;",
-          "        if (score >= 90) {",
-          "            System.out.println(\"A\");",
-          "        } else if (score >= 70 && score < 80) {",
-          "            System.out.println(\"B\");",
-          "        } else {",
-          "            System.out.println(\"C\");",
-          "        }",
-          "    }",
-          "}"
-        ].join("\n"),
-        hint: "💡 Hint: && (AND) requires both conditions to be true.",
-        expected: "B",
-        diagnose() {
-          return "❌ Not quite — plug score = 75 into each if / else if condition from top to bottom.";
-        },
-        explanation: "<strong>Why:</strong> <code>75 >= 90</code> is false, so execution moves to <code>else if</code>. Both <code>75 >= 70</code> and <code>75 < 80</code> are true, so it prints <code>B</code> and skips the <code>else</code> block."
+        code: `<span class="tp">String</span> s2 = <span class="st">"Java"</span>;`,
+        token: `"Java"`,
+        destZone: "pool",
+        toast: { zone: "pool", text: "HIT! REUSED", cls: "toast-hit" },
+        narration: `<strong>2. Pool Hit & Reuse:</strong> JVM scans the pool and finds <code>"Java"</code> already at <code>@0x101</code>! No new object is created—<code>s2</code> shares the exact same address.`,
+        stack: [
+          { name: "s1", target: "p1", addr: "@0x101" },
+          { name: "s2", target: "p1", addr: "@0x101", fresh: true }
+        ],
+        pool: [{ id: "p1", val: '"Java"', addr: "@0x101" }],
+        heap: [],
+        hitId: "p1",
+        checks: [{ expr: "s1 == s2", ok: true, note: "same address" }]
       },
       {
-        shortTitle: "Loops & Continue",
-        code: [
-          "public class Main {",
-          "    public static void main(String[] args) {",
-          "        for (int i = 1; i <= 5; i++) {",
-          "            if (i == 3) {",
-          "                continue;",
-          "            }",
-          "            System.out.print(i + \" \");",
-          "        }",
-          "    }",
-          "}"
-        ].join("\n"),
-        hint: "💡 Hint: continue skips only the current iteration—unlike break.",
-        expected: "1 2 4 5",
-        diagnose(ans) {
-          if (ans.trim() === "1 2") return "❌ Care! continue only skips i == 3 and keeps looping—it doesn't stop the loop like break.";
-          if (ans.includes("3")) return "❌ Check i == 3: continue skips the print statement on that turn!";
-          return "❌ Not quite — note System.out.print prints on one line with spaces between numbers.";
-        },
-        explanation: "<strong>Why:</strong> When <code>i == 3</code>, <code>continue</code> skips printing <code>3</code> and jumps straight to <code>i++</code>, then prints <code>4</code> and <code>5</code> on the same line."
+        code: `<span class="tp">String</span> s3 = <span class="kw">new</span> <span class="tp">String</span>(<span class="st">"Java"</span>);`,
+        token: `new "Java"`,
+        destZone: "heap",
+        toast: { zone: "heap", text: "FORCED NEW OBJECT", cls: "toast-new" },
+        narration: `<strong>3. Bypassing the Pool:</strong> <code>new String()</code> ignores the pool and forces a brand-new object in Regular Heap at <code>@0x205</code>. Different address, same text.`,
+        stack: [
+          { name: "s1", target: "p1", addr: "@0x101" },
+          { name: "s2", target: "p1", addr: "@0x101" },
+          { name: "s3", target: "h1", addr: "@0x205", fresh: true }
+        ],
+        pool: [{ id: "p1", val: '"Java"', addr: "@0x101" }],
+        heap: [{ id: "h1", val: '"Java"', addr: "@0x205" }],
+        hitId: null,
+        checks: [
+          { expr: "s1 == s3", ok: false, note: "different address" },
+          { expr: "s1.equals(s3)", ok: true, note: "same characters" }
+        ]
       },
       {
-        shortTitle: "Methods & Return Values",
-        code: [
-          "public class Main {",
-          "    static int addBonus(int x) {",
-          "        return x + 10;",
-          "    }",
-          "",
-          "    public static void main(String[] args) {",
-          "        int num = 5;",
-          "        int result = addBonus(num);",
-          "        System.out.println(num);",
-          "        System.out.println(result);",
-          "    }",
-          "}"
-        ].join("\n"),
-        hint: "💡 Hint: Java passes primitive variables like int by value (a copy).",
-        expected: "5\n15",
-        diagnose(ans) {
-          if (ans.startsWith("15")) return "❌ Check line 9: addBonus(num) receives a copy of 5, so num itself stays unchanged!";
-          return "❌ Not quite — trace what num holds vs. what result holds on separate lines.";
-        },
-        explanation: "<strong>Why:</strong> <code>addBonus(num)</code> receives a copy of <code>5</code> and returns <code>15</code> into <code>result</code>. The original <code>num</code> variable remains <code>5</code>."
-      },
-      {
-        shortTitle: "Arrays & Strings",
-        code: [
-          "public class Main {",
-          "    public static void main(String[] args) {",
-          "        int[] nums = {10, 20, 30, 40};",
-          "        String word = \"Java\";",
-          "        System.out.println(nums[2]);",
-          "        System.out.println(nums.length);",
-          "        System.out.println(word.charAt(1));",
-          "    }",
-          "}"
-        ].join("\n"),
-        hint: "💡 Hint: Both array indices and String character indices start at 0.",
-        expected: "30\n4\na",
-        diagnose(ans) {
-          if (ans.includes("20") || ans.includes("J")) return "❌ Remember 0-based indexing: index 0 is the first element/character!";
-          return "❌ Not quite — check all 3 println outputs on separate lines.";
-        },
-        explanation: "<strong>Why:</strong> Index <code>2</code> in <code>{10, 20, 30, 40}</code> is <code>30</code>. The array length is <code>4</code>. Index <code>1</code> of <code>\"Java\"</code> is <code>'a'</code>."
-      },
-      {
-        shortTitle: "Classes & Constructors",
-        code: [
-          "class Box {",
-          "    int size;",
-          "    Box(int size) {",
-          "        this.size = size;",
-          "    }",
-          "}",
-          "",
-          "public class Main {",
-          "    public static void main(String[] args) {",
-          "        Box b1 = new Box(5);",
-          "        Box b2 = new Box(10);",
-          "        System.out.println(b1.size + b2.size);",
-          "    }",
-          "}"
-        ].join("\n"),
-        hint: "💡 Hint: Each object created with new stores its own copy of size.",
-        expected: "15",
-        diagnose() {
-          return "❌ Not quite — b1 has size 5 and b2 has size 10. What does b1.size + b2.size print?";
-        },
-        explanation: "<strong>Why:</strong> <code>this.size = size</code> sets each object's own field, so <code>b1.size</code> is <code>5</code> and <code>b2.size</code> is <code>10</code> (<code>5 + 10 = 15</code>)."
-      },
-      {
-        shortTitle: "Basic Inheritance",
-        code: [
-          "class Device {",
-          "    String brand = \"Generic\";",
-          "    void powerOn() {",
-          "        System.out.println(\"Device starting...\");",
-          "    }",
-          "}",
-          "",
-          "class Phone extends Device {",
-          "    void call() {",
-          "        System.out.println(\"Calling from \" + brand);",
-          "    }",
-          "}",
-          "",
-          "public class Main {",
-          "    public static void main(String[] args) {",
-          "        Phone p = new Phone();",
-          "        p.powerOn();",
-          "        p.call();",
-          "    }",
-          "}"
-        ].join("\n"),
-        hint: "💡 Hint: extends lets Phone inherit non-private fields and methods from Device.",
-        expected: "Device starting...\nCalling from Generic",
-        diagnose() {
-          return "❌ Not quite — check the exact spelling, punctuation (...), and capitalization of both lines!";
-        },
-        explanation: "<strong>Why:</strong> Because <code>Phone extends Device</code>, <code>p</code> inherits both <code>powerOn()</code> and the <code>brand</code> variable (<code>\"Generic\"</code>) from <code>Device</code>."
+        code: `s1 = <span class="st">"Code"</span>;`,
+        token: `"Code"`,
+        destZone: "pool",
+        toast: { zone: "pool", text: "IMMUTABLE → NEW", cls: "toast-miss" },
+        narration: `<strong>4. Immutability:</strong> Reassigning <code>s1</code> never modifies <code>"Java"</code>. JVM creates <code>"Code"</code> at <code>@0x102</code> and redirects <code>s1</code>—leaving <code>s2</code> safely on <code>"Java"</code>.`,
+        stack: [
+          { name: "s1", target: "p2", addr: "@0x102", fresh: true },
+          { name: "s2", target: "p1", addr: "@0x101" },
+          { name: "s3", target: "h1", addr: "@0x205" }
+        ],
+        pool: [
+          { id: "p1", val: '"Java"', addr: "@0x101" },
+          { id: "p2", val: '"Code"', addr: "@0x102" }
+        ],
+        heap: [{ id: "h1", val: '"Java"', addr: "@0x205" }],
+        hitId: null,
+        checks: [
+          { expr: "s1 == s2", ok: false, note: "s1 moved to @0x102" }
+        ]
       }
     ];
 
-    let currentIndex = 0;
-    let soundEnabled = true;
-    const state = DECK.map(() => ({
-      solved: false,
-      attempts: 0,
-      lastAnswer: "",
-      lastFeedback: ""
-    }));
+    let stepIdx = 0;
+    let autoTimer = null;
+    let animTimers = [];
 
-    const flashcard = document.getElementById("flashcard");
-    const tiltWrap = document.getElementById("tiltWrap");
-    const predictionInput = document.getElementById("predictionInput");
-    const inlineFeedback = document.getElementById("inlineFeedback");
-    const answerBox = document.getElementById("answerBox");
-    const nextFrontBtn = document.getElementById("nextFrontBtn");
-    const nextBackBtn = document.getElementById("nextBackBtn");
+    const codeList = document.getElementById("codeList");
+    const narration = document.getElementById("narration");
+    const checks = document.getElementById("checks");
+    const stackList = document.getElementById("stackList");
+    const poolList = document.getElementById("poolList");
+    const heapList = document.getElementById("heapList");
+    const svgLayer = document.getElementById("svgLayer");
+    const memoryCanvas = document.getElementById("memoryCanvas");
+    const poolScanner = document.getElementById("poolScanner");
+    const poolToast = document.getElementById("poolToast");
+    const heapToast = document.getElementById("heapToast");
+    const playBtn = document.getElementById("playBtn");
 
-    function highlightJavaLine(line) {
-      const tokenPattern = /("(?:\\.|[^"\\])*")|\b(public|class|static|void|int|if|else|for|continue|return|new|this|extends)\b|\b(String|System|Main|Box|Device|Phone)\b|\b(\d+)\b|([&<>"])|([^"&<>\w]+|\w+)/g;
-      return line.replace(tokenPattern, (_, str, kw, type, num, specialChar, plain) => {
-        if (str) {
-          const safeStr = str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          return `<span class="tok-str">${safeStr}</span>`;
-        }
-        if (kw) return `<span class="tok-kw">${kw}</span>`;
-        if (type) return `<span class="tok-type">${type}</span>`;
-        if (num) return `<span class="tok-num">${num}</span>`;
-        if (specialChar) {
-          if (specialChar === "&") return "&amp;";
-          if (specialChar === "<") return "&lt;";
-          if (specialChar === ">") return "&gt;";
-          return "&quot;";
-        }
-        return plain;
+    function clearAnimTimers() {
+      animTimers.forEach(clearTimeout);
+      animTimers = [];
+      document.querySelectorAll(".flying-token").forEach(el => el.remove());
+    }
+
+    function renderCode() {
+      codeList.innerHTML = STEPS.map((s, i) => `
+        <div class="code-row ${i === stepIdx ? "active" : i < stepIdx ? "done" : ""}" id="codeRow-${i}" data-i="${i}">
+          <span class="ln">${i + 1}</span>
+          <span>${s.code}</span>
+        </div>
+      `).join("");
+
+      codeList.querySelectorAll(".code-row").forEach(row => {
+        row.addEventListener("click", () => {
+          stopAuto();
+          goToStep(Number(row.dataset.i), true);
+        });
       });
     }
 
-    function renderCodeBlock(rawCode) {
-      const codeBody = document.getElementById("codeBody");
-      codeBody.innerHTML = rawCode
-        .split("\n")
-        .map((line, idx) => {
-          const highlighted = highlightJavaLine(line);
-          return `<div class="code-line"><span class="line-num">${idx + 1}</span><span>${highlighted || " "}</span></div>`;
-        })
-        .join("");
+    function launchToken(fromEl, toEl, text, isHeap) {
+      if (!fromEl || !toEl) return;
+      const f = fromEl.getBoundingClientRect();
+      const t = toEl.getBoundingClientRect();
+
+      const pill = document.createElement("div");
+      pill.className = `flying-token ${isHeap ? "heap-token" : ""}`;
+      pill.textContent = text;
+      pill.style.left = `${f.left + f.width * 0.55}px`;
+      pill.style.top = `${f.top + f.height * 0.2}px`;
+      document.body.appendChild(pill);
+
+      requestAnimationFrame(() => {
+        const dx = (t.left + t.width * 0.45) - (f.left + f.width * 0.55);
+        const dy = (t.top + t.height * 0.45) - (f.top + f.height * 0.2);
+        pill.style.transform = `translate(${dx}px, ${dy}px) scale(0.95)`;
+      });
+
+      animTimers.push(setTimeout(() => {
+        pill.style.opacity = "0";
+      }, 480));
+
+      animTimers.push(setTimeout(() => pill.remove(), 750));
     }
 
-    function playSound(type) {
-      if (!soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        if (type === "error") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(175, ctx.currentTime);
-          osc.frequency.linearRampToValueAtTime(135, ctx.currentTime + 0.16);
-          gain.gain.setValueAtTime(0.06, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.18);
-        } else {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(260, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(540, ctx.currentTime + 0.13);
-          gain.gain.setValueAtTime(0.07, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.15);
-        }
-      } catch (e) {}
-    }
+    function drawBeams(animateFresh) {
+      const stageRect = memoryCanvas.getBoundingClientRect();
+      svgLayer.querySelectorAll(".beam-group").forEach(g => g.remove());
 
-    function flipCard(forceFlipped) {
-      const shouldFlip = typeof forceFlipped === "boolean"
-        ? forceFlipped
-        : !flashcard.classList.contains("is-flipped");
-      flashcard.classList.toggle("is-flipped", shouldFlip);
-      flashcard.classList.remove("pop-lift", "sweep");
-      void flashcard.offsetWidth;
-      flashcard.classList.add("pop-lift", "sweep");
-      playSound("flip");
-    }
+      const s = STEPS[stepIdx];
+      s.stack.forEach((v, idx) => {
+        const fromEl = document.getElementById(`var-${v.name}`);
+        const toEl = document.getElementById(`obj-${v.target}`);
+        if (!fromEl || !toEl) return;
 
-    function normalizeLines(text) {
-      return text
-        .replace(/\r\n/g, "\n")
-        .split("\n")
-        .map(s => s.trim())
-        .filter(Boolean)
-        .join("\n");
-    }
+        const f = fromEl.getBoundingClientRect();
+        const t = toEl.getBoundingClientRect();
 
-    function checkMatchesExpected(userRaw, expectedRaw) {
-      const uNorm = normalizeLines(userRaw);
-      const eNorm = normalizeLines(expectedRaw);
-      if (uNorm === eNorm) return true;
-      // If expected has multiple lines, also accept comma-separated single line (e.g. "3, 1, 13")
-      if (eNorm.includes("\n") && userRaw.includes(",")) {
-        const commaNorm = userRaw.split(",").map(s => s.trim()).filter(Boolean).join("\n");
-        if (commaNorm === eNorm) return true;
-      }
-      return false;
-    }
+        const x1 = f.right - stageRect.left;
+        const y1 = f.top + f.height / 2 - stageRect.top;
+        const x2 = t.left - stageRect.left - 5;
+        const y2 = t.top + t.height / 2 - stageRect.top;
+        const cx1 = x1 + (x2 - x1) * 0.48;
+        const cx2 = x2 - (x2 - x1) * 0.48;
+        const d = `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`;
 
-    function renderSteps() {
-      const stepsRow = document.getElementById("stepsRow");
-      stepsRow.innerHTML = "";
-      DECK.forEach((_, i) => {
-        const box = document.createElement("div");
-        box.className = "step-box";
-        const num = String(i + 1).padStart(2, "0");
-        if (i === currentIndex) {
-          box.classList.add("active");
-          box.textContent = num;
-        } else if (state[i].solved) {
-          box.classList.add("done-ok");
-          box.textContent = `${num} ✓`;
-        } else {
-          box.textContent = `${num} 🔒`;
-        }
-        stepsRow.appendChild(box);
+        const isHeap = v.target.startsWith("h");
+        const color = isHeap ? "#f59e0b" : "#38bdf8";
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "beam-group");
+
+        const pathId = `beamPath-${idx}`;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("id", pathId);
+        path.setAttribute("d", d);
+        path.setAttribute("class", `beam-path ${animateFresh && v.fresh ? "beam-draw" : ""}`);
+        path.setAttribute("stroke", color);
+        path.setAttribute("marker-end", isHeap ? "url(#tipHeap)" : "url(#tipPool)");
+        if (v.fresh) path.setAttribute("filter", "url(#glow)");
+        g.appendChild(path);
+
+        // Traveling glowing pulse dot along the pointer
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("r", "3.2");
+        dot.setAttribute("fill", "#ffffff");
+        dot.setAttribute("filter", "url(#glow)");
+
+        const motion = document.createElementNS("http://www.w3.org/2000/svg", "animateMotion");
+        motion.setAttribute("dur", "1.8s");
+        motion.setAttribute("repeatCount", "indefinite");
+        motion.setAttribute("path", d);
+
+        dot.appendChild(motion);
+        g.appendChild(dot);
+        svgLayer.appendChild(g);
       });
     }
 
-    function syncControls() {
-      const item = state[currentIndex];
-      const nextText = currentIndex === DECK.length - 1 ? "Finish Exam 🎉" : "Next Flashcard →";
+    function renderMemory(s, animateFresh) {
+      stackList.innerHTML = s.stack.map(v => {
+        const isHeap = v.target.startsWith("h");
+        const activeCls = v.fresh ? (isHeap ? "active-heap" : "active-var") : "";
+        return `
+          <div class="var-node ${activeCls}" id="var-${v.name}">
+            <span>${v.name}</span>
+            <span class="addr-chip ${isHeap ? "heap-chip" : ""}">${v.addr}</span>
+          </div>
+        `;
+      }).join("");
 
-      // Strictly lock Next Flashcard until item.solved === true
-      nextFrontBtn.disabled = !item.solved;
-      nextBackBtn.disabled = !item.solved;
-      nextFrontBtn.textContent = item.solved ? nextText : `🔒 ${nextText}`;
-      nextBackBtn.textContent = item.solved ? nextText : `🔒 ${nextText}`;
+      poolList.innerHTML = s.pool.length
+        ? s.pool.map(o => `
+            <div class="obj-node ${s.hitId === o.id ? "hit-pulse" : ""}" id="obj-${o.id}">
+              <span class="obj-val">${o.val}</span>
+              <span class="obj-addr">${o.addr}</span>
+            </div>
+          `).join("")
+        : `<div class="empty-hint">Pool empty</div>`;
 
-      predictionInput.classList.remove("input-error", "input-ok");
-      inlineFeedback.className = "inline-feedback";
+      heapList.innerHTML = s.heap.length
+        ? s.heap.map(o => `
+            <div class="obj-node heap-obj" id="obj-${o.id}">
+              <span class="obj-val">${o.val}</span>
+              <span class="obj-addr">${o.addr}</span>
+            </div>
+          `).join("")
+        : `<div class="empty-hint">No new objects yet</div>`;
 
-      const alertEl = document.getElementById("resultAlert");
-      const rightBoxTitle = document.getElementById("rightBoxTitle");
-      const expectedOutPre = document.getElementById("expectedOutPre");
-      const explanationBox = document.getElementById("explanationBox");
+      checks.innerHTML = s.checks.length
+        ? s.checks.map(c => `
+            <div class="check-pill">
+              <span>${c.expr} <span style="color:#64748b; font-size:0.74rem;">(${c.note})</span></span>
+              <span class="res-tag ${c.ok ? "res-true" : "res-false"}">${c.ok}</span>
+            </div>
+          `).join("")
+        : `<div class="empty-hint" style="padding:10px 0;">Advance to Step 2 to compare == vs .equals()</div>`;
 
-      if (item.solved) {
-        predictionInput.classList.add("input-ok");
-        inlineFeedback.classList.add("show-ok");
-        inlineFeedback.textContent = "✅ Right output! Next flashcard is unlocked.";
-
-        alertEl.className = "result-alert correct";
-        alertEl.textContent = "✅ Right output! Next flashcard is now unlocked.";
-        document.getElementById("yourOutPre").textContent = item.lastAnswer;
-        rightBoxTitle.textContent = "Expected Console Output";
-        expectedOutPre.textContent = DECK[currentIndex].expected;
-        explanationBox.innerHTML = DECK[currentIndex].explanation;
-      } else if (item.attempts > 0) {
-        predictionInput.classList.add("input-error");
-        inlineFeedback.classList.add("show-err");
-        inlineFeedback.textContent = item.lastFeedback;
-
-        alertEl.className = "result-alert wrong";
-        alertEl.textContent = "🔒 Locked — Fix your prediction on the front to unlock the next card.";
-        document.getElementById("yourOutPre").textContent = item.lastAnswer;
-        rightBoxTitle.textContent = "Diagnostic Clue";
-        expectedOutPre.textContent = "🔒 Hidden until solved";
-        explanationBox.innerHTML = `<strong>Clue:</strong> ${item.lastFeedback}`;
-      } else {
-        alertEl.className = "result-alert unanswered";
-        alertEl.textContent = "🔒 Locked — Enter the right console output on the front to unlock the next card.";
-        document.getElementById("yourOutPre").textContent = "(Not submitted yet)";
-        rightBoxTitle.textContent = "Status";
-        expectedOutPre.textContent = "🔒 Solve on front to reveal";
-        explanationBox.innerHTML = "Predict the exact console output on the front side first. Once your output is right, the full walkthrough and next card will unlock!";
-      }
+      requestAnimationFrame(() => drawBeams(animateFresh));
     }
 
-    function renderCurrentCard() {
-      const card = DECK[currentIndex];
-      const numLabel = `${String(currentIndex + 1).padStart(2, "0")} / 07`;
+    function goToStep(index, withAnimation = true) {
+      clearAnimTimers();
+      stepIdx = index;
+      const s = STEPS[stepIdx];
 
-      flashcard.classList.remove("is-flipped");
-      document.getElementById("headerSub").textContent = `Card ${currentIndex + 1} of 7 • Right answer unlocks next card`;
-      document.getElementById("headerTopic").textContent = card.shortTitle;
-      document.getElementById("cardKicker").innerHTML = `CARD ${currentIndex + 1} OF 7 • <span>${card.shortTitle.toUpperCase()}</span>`;
-      document.getElementById("backKicker").innerHTML = `SOLUTION • <span>${card.shortTitle.toUpperCase()}</span>`;
-      document.getElementById("countPill").textContent = numLabel;
-      document.getElementById("backCountPill").textContent = numLabel;
+      document.getElementById("stepLabel").textContent = `Step ${stepIdx + 1} of ${STEPS.length} • Watch how Java stores & reuses Strings`;
+      document.getElementById("prevBtn").disabled = stepIdx === 0;
+      document.getElementById("nextBtn").disabled = stepIdx === STEPS.length - 1;
 
-      renderCodeBlock(card.code);
-      document.getElementById("hintStrip").textContent = card.hint;
+      renderCode();
+      narration.innerHTML = s.narration;
 
-      predictionInput.value = state[currentIndex].lastAnswer;
-      syncControls();
-      renderSteps();
-    }
+      poolToast.className = "status-toast";
+      heapToast.className = "status-toast";
 
-    function submitAnswer() {
-      const raw = predictionInput.value;
-      if (!raw.trim()) {
-        predictionInput.focus();
+      if (!withAnimation) {
+        renderMemory(s, false);
         return;
       }
 
-      const item = state[currentIndex];
-      const card = DECK[currentIndex];
-      if (!item.solved) {
-        item.attempts += 1;
-      }
-      item.lastAnswer = raw.trim();
+      const fromRow = document.getElementById(`codeRow-${stepIdx}`);
+      const toZone = s.destZone === "pool"
+        ? document.getElementById("poolZone")
+        : document.getElementById("regularZone");
 
-      if (checkMatchesExpected(raw, card.expected)) {
-        item.solved = true;
-        item.lastFeedback = "";
-        syncControls();
-        renderSteps();
-        flipCard(true);
-      } else {
-        item.solved = false;
-        item.lastFeedback = card.diagnose(raw);
-        syncControls();
-        renderSteps();
-        answerBox.classList.remove("shake");
-        void answerBox.offsetWidth;
-        answerBox.classList.add("shake");
-        playSound("error");
-        predictionInput.focus();
+      launchToken(fromRow, toZone, s.token, s.destZone === "heap");
+
+      if (s.destZone === "pool") {
+        poolScanner.classList.remove("sweep");
+        void poolScanner.offsetWidth;
+        animTimers.push(setTimeout(() => poolScanner.classList.add("sweep"), 220));
+      }
+
+      animTimers.push(setTimeout(() => {
+        const toastEl = s.toast.zone === "pool" ? poolToast : heapToast;
+        toastEl.textContent = s.toast.text;
+        toastEl.className = `status-toast ${s.toast.cls} show`;
+        renderMemory(s, true);
+      }, 480));
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        playBtn.textContent = "▶ Play Auto";
       }
     }
 
-    function advanceCard() {
-      // Strictly block advancing unless solved
-      if (!state[currentIndex].solved) return;
-
-      if (currentIndex < DECK.length - 1) {
-        currentIndex++;
-        renderCurrentCard();
+    playBtn.addEventListener("click", () => {
+      if (autoTimer) {
+        stopAuto();
       } else {
-        document.getElementById("scene").classList.add("hidden");
-        const summaryCard = document.getElementById("summaryCard");
-        summaryCard.classList.remove("hidden");
-        const firstTryCount = state.filter(s => s.attempts === 1).length;
-        document.getElementById("summaryScore").textContent = `${firstTryCount} / ${DECK.length} Solved on 1st Try`;
-
-        const rows = document.getElementById("summaryRows");
-        rows.innerHTML = "";
-        DECK.forEach((c, idx) => {
-          const tries = state[idx].attempts;
-          const row = document.createElement("div");
-          row.className = "summary-row";
-          row.innerHTML = `
-            <span>${idx + 1}. ${c.shortTitle}</span>
-            <span class="${tries === 1 ? "status-solid" : "status-review"}">
-              ${tries === 1 ? "✅ 1st Try" : `🔁 Solved (${tries} tries)`}
-            </span>
-          `;
-          rows.appendChild(row);
-        });
+        if (stepIdx === STEPS.length - 1) goToStep(0, true);
+        playBtn.textContent = "⏸ Pause";
+        autoTimer = setInterval(() => {
+          if (stepIdx < STEPS.length - 1) {
+            goToStep(stepIdx + 1, true);
+          } else {
+            stopAuto();
+          }
+        }, 2800);
       }
-    }
-
-    flashcard.addEventListener("dblclick", (e) => {
-      if (e.target.closest("textarea, button")) return;
-      flipCard();
     });
 
-    tiltWrap.addEventListener("mousemove", (e) => {
-      const rect = tiltWrap.getBoundingClientRect();
-      const rx = (((e.clientY - rect.top) / rect.height) - 0.5) * -5;
-      const ry = (((e.clientX - rect.left) / rect.width) - 0.5) * 5;
-      tiltWrap.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      stopAuto();
+      if (stepIdx > 0) goToStep(stepIdx - 1, false);
     });
 
-    tiltWrap.addEventListener("mouseleave", () => {
-      tiltWrap.style.transform = "rotateX(0deg) rotateY(0deg)";
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      stopAuto();
+      if (stepIdx < STEPS.length - 1) goToStep(stepIdx + 1, true);
     });
 
-    document.getElementById("checkBtn").addEventListener("click", submitAnswer);
-    predictionInput.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") submitAnswer();
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      stopAuto();
+      goToStep(0, true);
     });
 
-    document.getElementById("frontFlipBtn").addEventListener("click", () => flipCard());
-    document.getElementById("backFlipBtn").addEventListener("click", () => flipCard(false));
-    document.getElementById("flipToCodeBtn").addEventListener("click", () => flipCard(false));
-    nextFrontBtn.addEventListener("click", advanceCard);
-    nextBackBtn.addEventListener("click", advanceCard);
-
-    document.getElementById("soundToggle").addEventListener("click", (e) => {
-      soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
-    });
-
-    document.getElementById("restartBtn").addEventListener("click", () => {
-      currentIndex = 0;
-      state.forEach((_, i) => {
-        state[i] = { solved: false, attempts: 0, lastAnswer: "", lastFeedback: "" };
-      });
-      document.getElementById("summaryCard").classList.add("hidden");
-      document.getElementById("scene").classList.remove("hidden");
-      renderCurrentCard();
-    });
-
-    renderCurrentCard();
+    window.addEventListener("resize", () => drawBeams(false));
+    goToStep(0, true);
   </script>
 </body>
 </html>
