@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class &amp; Object — Explained Simply</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #161f33;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --bp: #38bdf8;
+      --bp-glow: rgba(56, 189, 248, 0.36);
+      --purple: #a855f7;
+      --purple-glow: rgba(168, 85, 247, 0.38);
+      --ok: #22c55e;
+      --bad: #f43f5e;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.11), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(168, 85, 247, 0.1), transparent 42%),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 48px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Slim Top Bar with Hover-to-Open Tools */
+    .topbar {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      position: relative;
+      z-index: 30;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .topbar:hover,
+    .topbar:focus-within {
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .topbar-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      color: #090d16;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px var(--bp-glow);
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 1.06rem; font-weight: 800; line-height: 1.2; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hover-cue {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .hover-cue .chev { display: inline-block; transition: transform 0.25s ease; }
+    .topbar:hover .hover-cue .chev,
+    .topbar:focus-within .hover-cue .chev { transform: rotate(180deg); }
+
+    .hover-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, margin-top 0.3s ease, padding-top 0.3s ease;
+      border-top: 1px solid transparent;
+    }
+
+    .topbar:hover .hover-drawer,
+    .topbar:focus-within .hover-drawer {
+      max-height: 120px;
+      opacity: 1;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top-color: var(--border);
+    }
+
+    .drawer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .drawer-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kbd-hints {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .kbd {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      background: #0b101d;
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #cbd5e1;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #1e293b;
+      border-color: rgba(148, 163, 184, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-play {
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      border: none;
+      color: #090d16;
+    }
+
+    .btn-play:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+    }
+
+    .btn-active {
+      border-color: var(--bp);
+      color: var(--bp);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    /* Main Grid — wider left pane so Java lines never wrap awkwardly */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 435px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .section-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* IDE-Style Properly Indented Multi-Line Code Editor */
+    .editor {
+      background: #0b101d;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .editor-head {
+      background: #131b2e;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 9px; height: 9px; border-radius: 50%; }
+    .dots span:nth-child(1) { background: #f43f5e; }
+    .dots span:nth-child(2) { background: #f59e0b; }
+    .dots span:nth-child(3) { background: #22c55e; }
+    .file { font-family: var(--mono); font-size: 0.73rem; color: var(--muted); }
+
+    .code-body {
+      padding: 10px 0;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      line-height: 1.56;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 1px 14px 1px 10px;
+      border-left: 3px solid transparent;
+      color: #64748b;
+      white-space: pre;
+      min-width: max-content;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+
+    .code-line.is-step { cursor: pointer; }
+    .code-line.step-hover { background: rgba(255, 255, 255, 0.045); color: #cbd5e1; }
+    .code-line.executed { color: #cbd5e1; }
+
+    .code-line.active-0 {
+      background: rgba(56, 189, 248, 0.14);
+      border-left-color: var(--bp);
+      color: #f8fafc;
+    }
+
+    .code-line.active-1,
+    .code-line.active-2 {
+      background: rgba(168, 85, 247, 0.15);
+      border-left-color: var(--purple);
+      color: #f8fafc;
+    }
+
+    .code-line.active-3 {
+      background: rgba(34, 197, 94, 0.14);
+      border-left-color: var(--ok);
+      color: #f8fafc;
+    }
+
+    .ln {
+      width: 18px;
+      text-align: right;
+      color: #475569;
+      font-size: 0.7rem;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-line.active-0 .ln,
+    .code-line.active-1 .ln,
+    .code-line.active-2 .ln,
+    .code-line.active-3 .ln {
+      color: #94a3b8;
+    }
+
+    .kw { color: #c084fc; font-weight: 600; }
+    .tp { color: #38bdf8; }
+    .st { color: #4ade80; }
+    .fn { color: #facc15; }
+    .cm { color: #64748b; font-style: italic; }
+
+    .code-line:not(.active-0):not(.active-1):not(.active-2):not(.active-3):not(.executed):not(.step-hover) .kw,
+    .code-line:not(.active-0):not(.active-1):not(.active-2):not(.active-3):not(.executed):not(.step-hover) .tp,
+    .code-line:not(.active-0):not(.active-1):not(.active-2):not(.active-3):not(.executed):not(.step-hover) .st,
+    .code-line:not(.active-0):not(.active-1):not(.active-2):not(.active-3):not(.executed):not(.step-hover) .fn {
+      opacity: 0.45;
+    }
+
+    /* Plain-English Story Box */
+    .story {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 13px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      min-height: 108px;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .story.mood-obj { border-color: rgba(168, 85, 247, 0.42); background: rgba(168, 85, 247, 0.09); }
+    .story.mood-act { border-color: rgba(34, 197, 94, 0.42); background: rgba(34, 197, 94, 0.08); }
+
+    .story strong { color: #7dd3fc; }
+    .story.mood-obj strong { color: #d8b4fe; }
+    .story.mood-act strong { color: #86efac; }
+
+    .story code {
+      font-family: var(--mono);
+      background: rgba(15, 23, 42, 0.78);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #4ade80;
+      font-size: 0.79rem;
+    }
+
+    /* Simple Console */
+    .console {
+      background: #0b101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 70px;
+    }
+
+    .console-line {
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      padding: 5px 10px;
+      border-radius: 8px;
+      animation: slideUp 0.3s ease;
+    }
+
+    .console-empty { color: #475569; font-style: italic; font-size: 0.76rem; }
+
+    /* RIGHT VISUAL STAGE */
+    .visual-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* Blueprint Box */
+    .blueprint {
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 2px dashed rgba(56, 189, 248, 0.55);
+      background-color: #081326;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      transition: box-shadow 0.3s, border-color 0.3s;
+    }
+
+    .blueprint.bp-glow {
+      border-color: #7dd3fc;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
+    }
+
+    .blueprint.bp-shake {
+      animation: bpShake 0.45s ease;
+      border-color: var(--bad);
+    }
+
+    .bp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bp-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .bp-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .bp-sketch {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .bp-specs {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #93c5fd;
+    }
+
+    .bp-specs span strong { color: #e0f2fe; }
+    .bp-blank { color: #475569; letter-spacing: 0.06em; }
+
+    .bp-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-bp-try {
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.1);
+      color: #fda4af;
+    }
+
+    .btn-bp-try:hover { background: rgba(244, 63, 94, 0.2) !important; border-color: var(--bad) !important; }
+
+    .btn-bp-new {
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      background: rgba(168, 85, 247, 0.16);
+      color: #e9d5ff;
+    }
+
+    .btn-bp-new:hover { background: rgba(168, 85, 247, 0.28) !important; border-color: #c084fc !important; }
+
+    /* Mini Custom Car Builder */
+    .creator-panel {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 12px;
+      padding: 10px 12px;
+      animation: slideUp 0.25s ease;
+    }
+
+    .creator-panel.open { display: flex; }
+
+    .creator-panel input {
+      width: 118px;
+      background: #0b101d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #4ade80;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .creator-panel input:focus { border-color: var(--purple); }
+
+    .swatches { display: flex; gap: 6px; align-items: center; }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.selected { border-color: #ffffff; transform: scale(1.15); box-shadow: 0 0 10px rgba(255,255,255,0.45); }
+
+    /* Connector Conduit */
+    .factory-bridge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 2px 0;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #64748b;
+      transition: color 0.3s;
+    }
+
+    .bridge-line {
+      height: 2px;
+      flex: 1;
+      max-width: 140px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.25), transparent);
+      transition: background 0.3s;
+    }
+
+    .factory-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #0b101d;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .factory-bridge.building .factory-pill {
+      color: #e9d5ff;
+      border-color: var(--purple);
+      background: rgba(168, 85, 247, 0.22);
+      box-shadow: 0 0 22px var(--purple-glow);
+      transform: scale(1.06);
+    }
+
+    .factory-bridge.building .bridge-line {
+      background: linear-gradient(90deg, transparent, var(--purple), transparent);
+    }
+
+    /* Real Objects Container */
+    .objects-zone {
+      background: #0b101d;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      min-height: 245px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .objects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      flex: 1;
+    }
+
+    .empty-objects {
+      grid-column: 1 / -1;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.88rem;
+      padding: 36px 16px;
+      border: 1px dashed rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+    }
+
+    /* Real Car Object Card */
+    .car-card {
+      background: var(--surface-2);
+      border: 1.5px solid rgba(168, 85, 247, 0.42);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.35s, box-shadow 0.35s, transform 0.25s;
+    }
+
+    .car-card.spawn-in {
+      animation: popCar 0.65s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+    }
+
+    .car-card.is-driving {
+      border-color: var(--ok);
+      box-shadow: 0 0 26px rgba(34, 197, 94, 0.35);
+    }
+
+    .car-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .car-var {
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #e9d5ff;
+    }
+
+    .obj-tag {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+    .car-card.is-driving .obj-tag {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    /* Mini Road Track */
+    .car-track {
+      background: #0b101d;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+      padding: 12px 10px 8px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 78px;
+    }
+
+    .road-stripe {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.32) 0 12px, transparent 12px 24px);
+    }
+
+    .car-card.is-driving .road-stripe {
+      animation: roadMove 0.18s linear infinite;
+    }
+
+    .speed-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0 14px,
+        rgba(226, 232, 240, 0.12) 14px 16px
+      );
+    }
+
+    .car-card.is-driving .speed-lines {
+      animation: speedStreak 1.75s ease forwards;
+    }
+
+    .car-sprite {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 3px;
+    }
+
+    /* Synced with 1.75s racing car Doppler pass-by sound */
+    .car-card.is-driving .car-sprite {
+      animation: driveZoom 1.75s cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+    }
+
+    .car-props {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+
+    .prop-box {
+      background: #0b101d;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 8px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .prop-box.paint-flash { animation: paintFlash 0.6s ease; }
+
+    .prop-k { font-size: 0.63rem; color: #94a3b8; }
+    .prop-v { color: #f8fafc; font-weight: 700; }
+    .prop-v.blank { color: #64748b; font-style: italic; }
+
+    .drive-btn {
+      width: 100%;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .drive-btn:hover:not(:disabled) { background: rgba(34, 197, 94, 0.22); transform: translateY(-1px); }
+    .drive-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Footer */
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #0b101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    .stat-bp { color: #7dd3fc; }
+    .stat-obj { color: #d8b4fe; }
+
+    /* Floating Tip */
+    .float-tip {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #1f1220;
+      color: #fda4af;
+      border: 1px solid var(--bad);
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35);
+      transform: translate(-50%, -100%);
+      animation: tipFloat 1.1s ease forwards;
+    }
+
+    @keyframes tipFloat {
+      0% { opacity: 0; transform: translate(-50%, -70%) scale(0.9); }
+      18% { opacity: 1; transform: translate(-50%, -115%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -170%) scale(0.95); }
+    }
+
+    @keyframes popCar {
+      0% { opacity: 0; transform: scale(0.75) translateY(-18px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes driveZoom {
+      0%   { transform: translateX(0) rotate(0deg); opacity: 1; }
+      12%  { transform: translateX(-14px) rotate(-2.5deg); opacity: 1; }
+      22%  { transform: translateX(-6px) rotate(-1deg); opacity: 1; }
+      37%  { transform: translateX(48px) rotate(-1.5deg); opacity: 1; }
+      40%  { transform: translateX(42px) rotate(1deg); opacity: 1; }
+      58%  { transform: translateX(260px) rotate(0.5deg); opacity: 0; }
+      59%  { transform: translateX(-260px) rotate(0deg); opacity: 0; }
+      100% { transform: translateX(0) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes speedStreak {
+      0%, 10% { opacity: 0; }
+      35%, 65% { opacity: 0.7; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes roadMove {
+      from { background-position-x: 0; }
+      to { background-position-x: -24px; }
+    }
+
+    @keyframes bpShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes paintFlash {
+      0% { background: rgba(168, 85, 247, 0.3); border-color: #c084fc; }
+      100% { background: #0b101d; border-color: rgba(148, 163, 184, 0.15); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Single Top Bar (Hover for Speed, Sound & Replay) -->
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <div class="logo">🚗</div>
+          <div>
+            <h1>Class &amp; Object — Explained Simply</h1>
+            <p id="stepLabel">Step 1 of 4 • 1 Blueprint, Unlimited Real Objects</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="prevBtn">← Prev</button>
+          <button class="btn btn-play" id="playBtn">▶ Play</button>
+          <button class="btn" id="nextBtn">Next →</button>
+          <div class="hover-cue" title="Hover bar for speed &amp; sound">
+            <span>⚙ Tools</span>
+            <span class="chev">▾</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hover-drawer">
+        <div class="drawer-inner">
+          <div class="drawer-tools">
+            <button class="btn" id="replayStepBtn" title="Replay step (R)">↻ Replay Step</button>
+            <button class="btn" id="speedBtn" title="Toggle slow motion">Speed: 1x</button>
+            <button class="btn" id="soundBtn" title="Toggle sound">🔊 Sound</button>
+          </div>
+          <div class="kbd-hints">
+            <span><span class="kbd">←</span> <span class="kbd">→</span> Step</span>
+            <span><span class="kbd">Space</span> Play</span>
+            <span><span class="kbd">R</span> Replay</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-grid">
+      <!-- Left: Properly Formatted Multi-Line Java Code -->
+      <section class="card">
+        <div class="section-tag">
+          <span>CarDemo.java</span>
+          <span>Click any highlighted block</span>
+        </div>
+
+        <div class="editor">
+          <div class="editor-head">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span class="file">CarDemo.java</span>
+          </div>
+          <div class="code-body" id="codeBody"></div>
+        </div>
+
+        <div class="story" id="storyBox"></div>
+
+        <div class="section-tag"><span>What Happens / Prints</span></div>
+        <div class="console" id="consoleBox">
+          <div class="console-empty">No car has driven yet...</div>
+        </div>
+      </section>
+
+      <!-- Right: Blueprint -> new -> Real Cars -->
+      <section class="card">
+        <div class="section-tag">
+          <span>Visual World</span>
+          <span>Blueprint vs Real Thing</span>
+        </div>
+
+        <div class="visual-stage">
+          <div class="blueprint" id="blueprintBox">
+            <div class="bp-head">
+              <span class="bp-badge">📐 Class = Blueprint (Drawing Only)</span>
+              <span style="font-family:var(--mono); font-size:0.78rem; color:#7dd3fc; font-weight:700;">class Car</span>
+            </div>
+
+            <div class="bp-body">
+              <div class="bp-sketch">
+                <div id="bpCarSlot"></div>
+                <div class="bp-specs">
+                  <span>brand: <span class="bp-blank">______</span></span>
+                  <span>color: <span class="bp-blank">______</span></span>
+                  <span>action: <strong>drive()</strong></span>
+                </div>
+              </div>
+
+              <div class="bp-actions">
+                <button class="btn btn-bp-try" id="tryDriveBpBtn">Try drive()</button>
+                <button class="btn btn-bp-new" id="openBuilderBtn">+ new Car()</button>
+              </div>
+            </div>
+
+            <div class="creator-panel" id="creatorPanel">
+              <input type="text" id="customBrandInput" value="Thar" maxlength="12" aria-label="Car brand name" />
+              <div class="swatches" id="colorSwatches">
+                <button class="swatch selected" data-name="Green" data-hex="#22c55e" style="background:#22c55e" title="Green"></button>
+                <button class="swatch" data-name="Yellow" data-hex="#eab308" style="background:#eab308" title="Yellow"></button>
+                <button class="swatch" data-name="Purple" data-hex="#a855f7" style="background:#a855f7" title="Purple"></button>
+                <button class="swatch" data-name="Orange" data-hex="#f97316" style="background:#f97316" title="Orange"></button>
+              </div>
+              <button class="btn btn-play" id="spawnCustomBtn">Build It!</button>
+              <button class="btn" id="cancelCustomBtn">Cancel</button>
+            </div>
+          </div>
+
+          <div class="factory-bridge" id="factoryBridge">
+            <div class="bridge-line"></div>
+            <div class="factory-pill" id="factoryLabel">↓ &nbsp;new Car() builds a real object</div>
+            <div class="bridge-line"></div>
+          </div>
+
+          <div class="objects-zone">
+            <div class="section-tag">
+              <span>Objects = Real Cars You Can Drive</span>
+              <span id="objectsHint" style="font-size:0.68rem;">0 built yet</span>
+            </div>
+            <div class="objects-grid" id="objectsGrid"></div>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <div class="stats">
+            <span class="stat-bp">Blueprints (Class): 1</span>
+            <span class="stat-obj" id="statObjects">Real Cars (Objects): 0</span>
+          </div>
+          <span style="color:var(--muted); font-size:0.74rem;">One blueprint can build many separate cars</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Properly formatted, real multi-line Java program
+    const CODE_LINES = [
+      { step: 0, html: `<span class="kw">class</span> <span class="tp">Car</span> {` },
+      { step: 0, html: `    <span class="tp">String</span> brand;` },
+      { step: 0, html: `    <span class="tp">String</span> color;` },
+      { step: 0, html: `` },
+      { step: 0, html: `    <span class="kw">void</span> <span class="fn">drive</span>() {` },
+      { step: 0, html: `        <span class="tp">System</span>.out.<span class="fn">println</span>(` },
+      { step: 0, html: `            color + <span class="st">" "</span> + brand +` },
+      { step: 0, html: `            <span class="st">" is driving!"</span>);` },
+      { step: 0, html: `    }` },
+      { step: 0, html: `}` },
+      { step: null, html: `` },
+      { step: null, html: `<span class="kw">public class</span> <span class="tp">CarDemo</span> {` },
+      { step: null, html: `    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {` },
+      { step: 1, html: `        <span class="cm">// Step 2: First real car</span>` },
+      { step: 1, html: `        <span class="tp">Car</span> c1 = <span class="kw">new</span> <span class="tp">Car</span>();` },
+      { step: 1, html: `        c1.brand = <span class="st">"Swift"</span>;` },
+      { step: 1, html: `        c1.color = <span class="st">"Red"</span>;` },
+      { step: null, html: `` },
+      { step: 2, html: `        <span class="cm">// Step 3: Second real car</span>` },
+      { step: 2, html: `        <span class="tp">Car</span> c2 = <span class="kw">new</span> <span class="tp">Car</span>();` },
+      { step: 2, html: `        c2.brand = <span class="st">"Creta"</span>;` },
+      { step: 2, html: `        c2.color = <span class="st">"Blue"</span>;` },
+      { step: null, html: `` },
+      { step: 3, html: `        <span class="cm">// Step 4: Make c1 drive</span>` },
+      { step: 3, html: `        c1.<span class="fn">drive</span>();` },
+      { step: null, html: `    }` },
+      { step: null, html: `}` }
+    ];
+
+    const STEPS = [
+      {
+        mood: "",
+        story: `<strong>1. The Class is Just a Blueprint:</strong> Think of <code>class Car</code> like a pencil drawing on paper. It says every car will have a <strong>brand</strong>, a <strong>color</strong>, and a <strong>drive()</strong> action — but you <strong>can't drive a drawing</strong>! Try clicking <strong>Try drive()</strong>.`
+      },
+      {
+        mood: "mood-obj",
+        story: `<strong>2. Build Your First Real Object:</strong> The magic word <code>new</code> turns the blueprint into a <strong>real car</strong> (<code>c1</code>). Now we fill in its real details: <strong>Swift</strong> and <strong>Red</strong>.`
+      },
+      {
+        mood: "mood-obj",
+        story: `<strong>3. Same Blueprint, Another Real Car:</strong> Using <code>new</code> again builds a <strong>second, separate car</strong> (<code>c2</code>). Notice how painting <code>c2</code> <strong>Blue</strong> didn't change <code>c1</code> at all!`
+      },
+      {
+        mood: "mood-act",
+        story: `<strong>4. Make One Object Do Something:</strong> Calling <code>c1.drive()</code> makes <strong>only the Red Swift</strong> zoom forward — the Blue Creta stays parked. Click any car's drive button, or hit <strong>+ new Car()</strong> to build your own!`
+      }
+    ];
+
+    const PRESET_C1 = { id: 1, varName: "c1", brand: "Swift", colorName: "Red", hex: "#ef4444" };
+    const PRESET_C2 = { id: 2, varName: "c2", brand: "Creta", colorName: "Blue", hex: "#3b82f6" };
+
+    let stepIdx = 0;
+    let cars = [];
+    let nextCarId = 3;
+    let outputLogs = [];
+    let selectedColor = { name: "Green", hex: "#22c55e" };
+    let speedMult = 1;
+    let soundOn = true;
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let autoTimer = null;
+    let animTimers = [];
+    const carDriveTimers = new Map();
+
+    const codeBody = document.getElementById("codeBody");
+    const storyBox = document.getElementById("storyBox");
+    const consoleBox = document.getElementById("consoleBox");
+    const blueprintBox = document.getElementById("blueprintBox");
+    const factoryBridge = document.getElementById("factoryBridge");
+    const factoryLabel = document.getElementById("factoryLabel");
+    const objectsGrid = document.getElementById("objectsGrid");
+    const objectsHint = document.getElementById("objectsHint");
+    const creatorPanel = document.getElementById("creatorPanel");
+    const playBtn = document.getElementById("playBtn");
+    const speedBtn = document.getElementById("speedBtn");
+    const soundBtn = document.getElementById("soundBtn");
+
+    function T(ms) { return Math.round(ms * speedMult); }
+
+    function esc(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function clearTimers() {
+      animTimers.forEach(clearTimeout);
+      animTimers = [];
+      carDriveTimers.forEach(clearTimeout);
+      carDriveTimers.clear();
+      document.querySelectorAll(".float-tip").forEach(el => el.remove());
+    }
+
+    function ensureAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (!noiseBuffer) {
+        const len = audioCtx.sampleRate * 2.0;
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+      return audioCtx;
+    }
+
+    // Soft-clipping overdrive curve for gritty racing exhaust texture
+    function makeExhaustDistortion(amount) {
+      const samples = 256;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    // Procedural racing car pass-by: launch rev -> 1st gear pull -> upshift pop -> 2nd gear scream -> Doppler fly-by
+    function playRaceCarSound() {
+      if (!soundOn) return;
+      try {
+        const ctx = ensureAudioCtx();
+        const now = ctx.currentTime;
+        const dur = 1.78;
+
+        // Shared panner (left -> center -> right)
+        const hasPan = typeof ctx.createStereoPanner === "function";
+        const panner = hasPan ? ctx.createStereoPanner() : ctx.createGain();
+        if (hasPan) {
+          panner.pan.setValueAtTime(-0.75, now);
+          panner.pan.linearRampToValueAtTime(-0.15, now + 0.65);
+          panner.pan.linearRampToValueAtTime(0.0, now + 0.98);
+          panner.pan.linearRampToValueAtTime(0.92, now + dur);
+        }
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.exponentialRampToValueAtTime(0.14, now + 0.14);
+        master.gain.linearRampToValueAtTime(0.17, now + 0.60);
+        // Quick throttle cut during upshift
+        master.gain.linearRampToValueAtTime(0.075, now + 0.65);
+        master.gain.linearRampToValueAtTime(0.24, now + 0.98); // loudest at pass-by
+        master.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        panner.connect(master);
+        master.connect(ctx.destination);
+
+        // Engine tone chain: oscillators -> saturation -> RPM lowpass filter -> panner
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = makeExhaustDistortion(18);
+        shaper.oversample = "2x";
+
+        const rpmFilter = ctx.createBiquadFilter();
+        rpmFilter.type = "lowpass";
+        rpmFilter.Q.setValueAtTime(2.6, now);
+        rpmFilter.frequency.setValueAtTime(420, now);
+        rpmFilter.frequency.exponentialRampToValueAtTime(1600, now + 0.60);
+        rpmFilter.frequency.exponentialRampToValueAtTime(950, now + 0.66);
+        rpmFilter.frequency.exponentialRampToValueAtTime(3400, now + 1.00);
+        rpmFilter.frequency.exponentialRampToValueAtTime(520, now + dur);
+
+        shaper.connect(rpmFilter);
+        rpmFilter.connect(panner);
+
+        // RPM curve (Hz) with 1st->2nd gear upshift and Doppler shift drop
+        function scheduleRpm(param, mult) {
+          param.setValueAtTime(92 * mult, now);
+          param.exponentialRampToValueAtTime(145 * mult, now + 0.22); // launch rev
+          param.exponentialRampToValueAtTime(265 * mult, now + 0.61); // 1st gear rip
+          param.exponentialRampToValueAtTime(188 * mult, now + 0.68); // upshift drop
+          param.exponentialRampToValueAtTime(325 * mult, now + 1.00); // 2nd gear scream
+          param.exponentialRampToValueAtTime(190 * mult, now + 1.24); // Doppler pass
+          param.exponentialRampToValueAtTime(118 * mult, now + dur);  // fading into distance
+        }
+
+        // Layer 1: Primary sawtooth engine roar
+        const osc1 = ctx.createOscillator();
+        osc1.type = "sawtooth";
+        scheduleRpm(osc1.frequency, 1.0);
+        const g1 = ctx.createGain();
+        g1.gain.setValueAtTime(0.42, now);
+        osc1.connect(g1); g1.connect(shaper);
+
+        // Layer 2: Slightly detuned harmonic sawtooth (thickness)
+        const osc2 = ctx.createOscillator();
+        osc2.type = "sawtooth";
+        scheduleRpm(osc2.frequency, 1.012);
+        const g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.32, now);
+        osc2.connect(g2); g2.connect(shaper);
+
+        // Layer 3: Sub-octave exhaust rumble
+        const osc3 = ctx.createOscillator();
+        osc3.type = "square";
+        scheduleRpm(osc3.frequency, 0.5);
+        const g3 = ctx.createGain();
+        g3.gain.setValueAtTime(0.24, now);
+        osc3.connect(g3); g3.connect(shaper);
+
+        // Layer 4: High cylinder scream
+        const osc4 = ctx.createOscillator();
+        osc4.type = "triangle";
+        scheduleRpm(osc4.frequency, 2.0);
+        const g4 = ctx.createGain();
+        g4.gain.setValueAtTime(0.20, now);
+        osc4.connect(g4); g4.connect(shaper);
+
+        // Layer 5: Passing air whoosh / tire roar
+        const wind = ctx.createBufferSource();
+        wind.buffer = noiseBuffer;
+        const windFilter = ctx.createBiquadFilter();
+        windFilter.type = "bandpass";
+        windFilter.Q.setValueAtTime(1.5, now);
+        windFilter.frequency.setValueAtTime(320, now);
+        windFilter.frequency.exponentialRampToValueAtTime(1900, now + 0.99);
+        windFilter.frequency.exponentialRampToValueAtTime(380, now + dur);
+        const windGain = ctx.createGain();
+        windGain.gain.setValueAtTime(0.0001, now);
+        windGain.gain.linearRampToValueAtTime(0.11, now + 0.55);
+        windGain.gain.linearRampToValueAtTime(0.32, now + 0.99);
+        windGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        wind.connect(windFilter); windFilter.connect(windGain); windGain.connect(panner);
+
+        // Layer 6: Subtle exhaust pop crackle on upshift (0.63s)
+        const pop = ctx.createBufferSource();
+        pop.buffer = noiseBuffer;
+        const popFilter = ctx.createBiquadFilter();
+        popFilter.type = "bandpass";
+        popFilter.frequency.setValueAtTime(520, now + 0.63);
+        popFilter.Q.setValueAtTime(1.2, now + 0.63);
+        const popGain = ctx.createGain();
+        popGain.gain.setValueAtTime(0.45, now + 0.63);
+        popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+        pop.connect(popFilter); popFilter.connect(popGain); popGain.connect(panner);
+
+        // Layer 7: Brief launch tire chirp (0.12s)
+        const chirp = ctx.createBufferSource();
+        chirp.buffer = noiseBuffer;
+        const chirpFilter = ctx.createBiquadFilter();
+        chirpFilter.type = "bandpass";
+        chirpFilter.frequency.setValueAtTime(2400, now + 0.12);
+        chirpFilter.Q.setValueAtTime(6.0, now + 0.12);
+        const chirpGain = ctx.createGain();
+        chirpGain.gain.setValueAtTime(0.07, now + 0.12);
+        chirpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+        chirp.connect(chirpFilter); chirpFilter.connect(chirpGain); chirpGain.connect(panner);
+
+        [osc1, osc2, osc3, osc4, wind].forEach(n => { n.start(now); n.stop(now + dur + 0.04); });
+        pop.start(now + 0.63); pop.stop(now + 0.74);
+        chirp.start(now + 0.12); chirp.stop(now + 0.30);
+      } catch (e) {}
+    }
+
+    function playSfx(type) {
+      if (!soundOn) return;
+      if (type === "drive") {
+        playRaceCarSound();
+        return;
+      }
+      try {
+        const ctx = ensureAudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        if (type === "error") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.19);
+        } else if (type === "build") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.16);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.21);
+        }
+      } catch (e) {}
+    }
+
+    function carSvg(fillColor, isBlueprint = false) {
+      const stroke = isBlueprint ? "#38bdf8" : "#0f172a";
+      const bodyFill = isBlueprint ? "rgba(56, 189, 248, 0.08)" : fillColor;
+      const winFill = isBlueprint ? "rgba(56, 189, 248, 0.15)" : "rgba(226, 232, 240, 0.72)";
+      const dash = isBlueprint ? 'stroke-dasharray="4 3"' : "";
+      const w = isBlueprint ? 92 : 104;
+      const h = isBlueprint ? 46 : 52;
+      return `
+        <svg width="${w}" height="${h}" viewBox="0 0 110 56" fill="none" aria-hidden="true">
+          <path d="M12 36 L16 24 C18 19 22 17 28 17 L64 17 C70 17 75 20 80 26 L94 28 C99 29 102 32 102 37 L102 41 C102 43 100 44 98 44 L14 44 C11 44 10 42 10 39 Z"
+            fill="${bodyFill}" stroke="${stroke}" stroke-width="2.2" ${dash} />
+          <path d="M27 21 L49 21 L49 28 L22 28 Z" fill="${winFill}" stroke="${stroke}" stroke-width="1.3" ${dash} />
+          <path d="M53 21 L65 21 C68 21 71 23 74 28 L53 28 Z" fill="${winFill}" stroke="${stroke}" stroke-width="1.3" ${dash} />
+          <rect x="96" y="32" width="5" height="4" rx="1.5" fill="${isBlueprint ? "#38bdf8" : "#fef08a"}" />
+          <circle cx="30" cy="44" r="9" fill="${isBlueprint ? "#081326" : "#1e293b"}" stroke="${stroke}" stroke-width="2.4" ${dash} />
+          <circle cx="30" cy="44" r="3.5" fill="${isBlueprint ? "#38bdf8" : "#cbd5e1"}" />
+          <circle cx="80" cy="44" r="9" fill="${isBlueprint ? "#081326" : "#1e293b"}" stroke="${stroke}" stroke-width="2.4" ${dash} />
+          <circle cx="80" cy="44" r="3.5" fill="${isBlueprint ? "#38bdf8" : "#cbd5e1"}" />
+        </svg>
+      `;
+    }
+
+    function showFloatTip(el, text) {
+      const r = el.getBoundingClientRect();
+      const tip = document.createElement("div");
+      tip.className = "float-tip";
+      tip.textContent = text;
+      tip.style.left = `${r.left + r.width / 2}px`;
+      tip.style.top = `${r.top}px`;
+      document.body.appendChild(tip);
+      animTimers.push(setTimeout(() => tip.remove(), 1150));
+    }
+
+    function renderCode() {
+      codeBody.innerHTML = CODE_LINES.map((line, i) => {
+        const isActive = line.step === stepIdx;
+        const isExecuted = line.step !== null && line.step < stepIdx;
+        const cls = [
+          "code-line",
+          line.step !== null ? "is-step" : "",
+          isActive ? `active-${stepIdx}` : "",
+          isExecuted ? "executed" : ""
+        ].filter(Boolean).join(" ");
+        const dataAttr = line.step !== null ? `data-step="${line.step}"` : "";
+        return `<div class="${cls}" ${dataAttr}><span class="ln">${i + 1}</span><span>${line.html || " "}</span></div>`;
+      }).join("");
+    }
+
+    codeBody.addEventListener("mouseover", (e) => {
+      const row = e.target.closest("[data-step]");
+      codeBody.querySelectorAll(".step-hover").forEach(el => el.classList.remove("step-hover"));
+      if (!row) return;
+      const st = row.dataset.step;
+      codeBody.querySelectorAll(`[data-step="${st}"]`).forEach(el => el.classList.add("step-hover"));
+    });
+
+    codeBody.addEventListener("mouseleave", () => {
+      codeBody.querySelectorAll(".step-hover").forEach(el => el.classList.remove("step-hover"));
+    });
+
+    codeBody.addEventListener("click", (e) => {
+      const row = e.target.closest("[data-step]");
+      if (!row) return;
+      stopAuto();
+      goToStep(Number(row.dataset.step), true);
+    });
+
+    function renderConsole() {
+      if (!outputLogs.length) {
+        consoleBox.innerHTML = `<div class="console-empty">No car has driven yet...</div>`;
+        return;
+      }
+      consoleBox.innerHTML = outputLogs.slice(-4).map(txt => `<div class="console-line">${esc(txt)}</div>`).join("");
+    }
+
+    function updateStats() {
+      document.getElementById("statObjects").textContent = `Real Cars (Objects): ${cars.length}`;
+      objectsHint.textContent = cars.length === 0 ? "0 built yet" : `${cars.length} real car${cars.length > 1 ? "s" : ""} built`;
+    }
+
+    function buildCarCardHtml(car, isBlank = false, extraCls = "") {
+      return `
+        <div class="car-card ${extraCls}" id="car-${car.id}">
+          <div class="car-top">
+            <span class="car-var">${car.varName}</span>
+            <span class="obj-tag" id="car-tag-${car.id}">Real Object</span>
+          </div>
+          <div class="car-track">
+            <div class="speed-lines"></div>
+            <div class="road-stripe"></div>
+            <div class="car-sprite" id="car-sprite-${car.id}">
+              ${carSvg(isBlank ? "#334155" : car.hex, isBlank)}
+            </div>
+          </div>
+          <div class="car-props">
+            <div class="prop-box" id="car-brand-box-${car.id}">
+              <span class="prop-k">brand</span>
+              <span class="prop-v ${isBlank ? "blank" : ""}" id="car-brand-${car.id}">${isBlank ? "empty" : esc(car.brand)}</span>
+            </div>
+            <div class="prop-box" id="car-color-box-${car.id}">
+              <span class="prop-k">color</span>
+              <span class="prop-v ${isBlank ? "blank" : ""}" id="car-color-${car.id}">${isBlank ? "empty" : esc(car.colorName)}</span>
+            </div>
+          </div>
+          <button class="drive-btn" data-drive-id="${car.id}" ${isBlank ? "disabled" : ""}>▶ ${car.varName}.drive()</button>
+        </div>
+      `;
+    }
+
+    function renderAllObjects() {
+      if (!cars.length) {
+        objectsGrid.innerHTML = `<div class="empty-objects">No real cars yet — just a drawing on paper!</div>`;
+      } else {
+        objectsGrid.innerHTML = cars.map(c => buildCarCardHtml(c, false)).join("");
+      }
+      updateStats();
+    }
+
+    function pulseFactory(text) {
+      factoryLabel.textContent = text;
+      factoryBridge.classList.add("building");
+      blueprintBox.classList.add("bp-glow");
+      animTimers.push(setTimeout(() => {
+        factoryBridge.classList.remove("building");
+        blueprintBox.classList.remove("bp-glow");
+        factoryLabel.textContent = "↓  new Car() builds a real object";
+      }, T(850)));
+    }
+
+    function paintCarCard(car) {
+      const sp = document.getElementById(`car-sprite-${car.id}`);
+      const bEl = document.getElementById(`car-brand-${car.id}`);
+      const cEl = document.getElementById(`car-color-${car.id}`);
+      const bBox = document.getElementById(`car-brand-box-${car.id}`);
+      const cBox = document.getElementById(`car-color-box-${car.id}`);
+      const btn = document.querySelector(`[data-drive-id="${car.id}"]`);
+
+      if (sp) sp.innerHTML = carSvg(car.hex, false);
+      if (bEl) { bEl.textContent = car.brand; bEl.className = "prop-v"; }
+      if (cEl) { cEl.textContent = car.colorName; cEl.className = "prop-v"; }
+      if (bBox) { bBox.classList.remove("paint-flash"); void bBox.offsetWidth; bBox.classList.add("paint-flash"); }
+      if (cBox) { cBox.classList.remove("paint-flash"); void cBox.offsetWidth; cBox.classList.add("paint-flash"); }
+      if (btn) btn.disabled = false;
+    }
+
+    function driveCar(id) {
+      const car = cars.find(c => c.id === id);
+      const card = document.getElementById(`car-${id}`);
+      const tag = document.getElementById(`car-tag-${id}`);
+      if (!car || !card) return;
+
+      if (carDriveTimers.has(id)) {
+        clearTimeout(carDriveTimers.get(id));
+        carDriveTimers.delete(id);
+      }
+
+      playSfx("drive");
+      card.classList.remove("is-driving");
+      void card.offsetWidth;
+      card.classList.add("is-driving");
+      if (tag) tag.textContent = "Racing!";
+
+      outputLogs.push(`${car.colorName} ${car.brand} is driving!`);
+      renderConsole();
+
+      const timer = setTimeout(() => {
+        card.classList.remove("is-driving");
+        if (tag) tag.textContent = "Real Object";
+        carDriveTimers.delete(id);
+      }, 1780);
+      carDriveTimers.set(id, timer);
+    }
+
+    function goToStep(index, withAnim = true) {
+      clearTimers();
+      stepIdx = index;
+      const s = STEPS[stepIdx];
+
+      document.getElementById("stepLabel").textContent = `Step ${stepIdx + 1} of ${STEPS.length} • 1 Blueprint, Unlimited Real Objects`;
+      document.getElementById("prevBtn").disabled = stepIdx === 0;
+      document.getElementById("nextBtn").disabled = stepIdx === STEPS.length - 1;
+
+      renderCode();
+      storyBox.className = `story ${s.mood}`;
+      storyBox.innerHTML = s.story;
+      creatorPanel.classList.remove("open");
+
+      if (stepIdx === 0) {
+        cars = [];
+        outputLogs = [];
+        renderAllObjects();
+        renderConsole();
+        if (withAnim) {
+          blueprintBox.classList.add("bp-glow");
+          animTimers.push(setTimeout(() => blueprintBox.classList.remove("bp-glow"), T(900)));
+        }
+      }
+
+      if (stepIdx === 1) {
+        outputLogs = [];
+        renderConsole();
+        cars = [{ ...PRESET_C1 }];
+
+        if (!withAnim) {
+          renderAllObjects();
+          return;
+        }
+
+        pulseFactory("↓  new Car() building c1...");
+        playSfx("build");
+        objectsGrid.innerHTML = buildCarCardHtml(PRESET_C1, true, "spawn-in");
+        updateStats();
+
+        animTimers.push(setTimeout(() => {
+          paintCarCard(PRESET_C1);
+          playSfx("build");
+        }, T(780)));
+      }
+
+      if (stepIdx === 2) {
+        outputLogs = [];
+        renderConsole();
+        cars = [{ ...PRESET_C1 }, { ...PRESET_C2 }];
+
+        if (!withAnim) {
+          renderAllObjects();
+          return;
+        }
+
+        pulseFactory("↓  new Car() building c2...");
+        playSfx("build");
+        objectsGrid.innerHTML =
+          buildCarCardHtml(PRESET_C1, false) +
+          buildCarCardHtml(PRESET_C2, true, "spawn-in");
+        updateStats();
+
+        animTimers.push(setTimeout(() => {
+          paintCarCard(PRESET_C2);
+          playSfx("build");
+        }, T(780)));
+      }
+
+      if (stepIdx === 3) {
+        cars = [{ ...PRESET_C1 }, { ...PRESET_C2 }];
+        renderAllObjects();
+        if (withAnim) {
+          outputLogs = [];
+          renderConsole();
+          animTimers.push(setTimeout(() => driveCar(1), T(260)));
+        } else {
+          outputLogs = [`${PRESET_C1.colorName} ${PRESET_C1.brand} is driving!`];
+          renderConsole();
+        }
+      }
+    }
+
+    document.getElementById("tryDriveBpBtn").addEventListener("click", (e) => {
+      playSfx("error");
+      blueprintBox.classList.remove("bp-shake");
+      void blueprintBox.offsetWidth;
+      blueprintBox.classList.add("bp-shake");
+      showFloatTip(e.currentTarget, "Nope! Can't drive a drawing. Use new first!");
+    });
+
+    document.getElementById("openBuilderBtn").addEventListener("click", (e) => {
+      if (cars.length >= 4) {
+        showFloatTip(e.currentTarget, "Max 4 cars on stage! Click Step 1 to reset.");
+        return;
+      }
+      creatorPanel.classList.toggle("open");
+      if (creatorPanel.classList.contains("open")) {
+        document.getElementById("customBrandInput").focus();
+      }
+    });
+
+    document.getElementById("cancelCustomBtn").addEventListener("click", () => {
+      creatorPanel.classList.remove("open");
+    });
+
+    document.getElementById("colorSwatches").addEventListener("click", (e) => {
+      const sw = e.target.closest(".swatch");
+      if (!sw) return;
+      document.querySelectorAll(".swatch").forEach(x => x.classList.remove("selected"));
+      sw.classList.add("selected");
+      selectedColor = { name: sw.dataset.name, hex: sw.dataset.hex };
+    });
+
+    function spawnCustomCar() {
+      if (cars.length >= 4) return;
+      const brand = document.getElementById("customBrandInput").value.trim() || "Civic";
+      const newCar = {
+        id: nextCarId++,
+        varName: `c${cars.length + 1}`,
+        brand,
+        colorName: selectedColor.name,
+        hex: selectedColor.hex
+      };
+
+      if (cars.length === 0) objectsGrid.innerHTML = "";
+      cars.push(newCar);
+      creatorPanel.classList.remove("open");
+      pulseFactory(`↓  new Car() building ${newCar.varName}...`);
+      playSfx("build");
+
+      const wrap = document.createElement("div");
+      wrap.innerHTML = buildCarCardHtml(newCar, false, "spawn-in");
+      objectsGrid.appendChild(wrap.firstElementChild);
+      updateStats();
+    }
+
+    document.getElementById("spawnCustomBtn").addEventListener("click", spawnCustomCar);
+    document.getElementById("customBrandInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") spawnCustomCar();
+    });
+
+    objectsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-drive-id]");
+      if (!btn || btn.disabled) return;
+      driveCar(Number(btn.dataset.driveId));
+    });
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        playBtn.textContent = "▶ Play";
+      }
+    }
+
+    function togglePlay() {
+      if (autoTimer) {
+        stopAuto();
+      } else {
+        if (stepIdx === STEPS.length - 1) goToStep(0, true);
+        playBtn.textContent = "⏸ Pause";
+        autoTimer = setInterval(() => {
+          if (stepIdx < STEPS.length - 1) goToStep(stepIdx + 1, true);
+          else stopAuto();
+        }, T(3200));
+      }
+    }
+
+    playBtn.addEventListener("click", togglePlay);
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      stopAuto();
+      if (stepIdx > 0) goToStep(stepIdx - 1, false);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      stopAuto();
+      if (stepIdx < STEPS.length - 1) goToStep(stepIdx + 1, true);
+    });
+    document.getElementById("replayStepBtn").addEventListener("click", () => {
+      stopAuto();
+      goToStep(stepIdx, true);
+    });
+    speedBtn.addEventListener("click", () => {
+      speedMult = speedMult === 1 ? 2 : 1;
+      speedBtn.textContent = speedMult === 1 ? "Speed: 1x" : "Speed: 0.5x";
+      speedBtn.classList.toggle("btn-active", speedMult === 2);
+    });
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "🔊 Sound" : "🔇 Muted";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.matches("input, textarea")) return;
+      if (e.key === "ArrowRight") {
+        stopAuto();
+        if (stepIdx < STEPS.length - 1) goToStep(stepIdx + 1, true);
+      } else if (e.key === "ArrowLeft") {
+        stopAuto();
+        if (stepIdx > 0) goToStep(stepIdx - 1, false);
+      } else if (e.code === "Space") {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === "r" || e.key === "R") {
+        stopAuto();
+        goToStep(stepIdx, true);
+      }
+    });
+
+    document.getElementById("bpCarSlot").innerHTML = carSvg("", true);
+    goToStep(0, true);
+  </script>
+</body>
+</html>
+
